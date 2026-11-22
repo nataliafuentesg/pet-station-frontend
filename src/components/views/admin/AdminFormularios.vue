@@ -16,6 +16,7 @@ const TIPOS = {
   ANESTESIA: { etiqueta: '😴 Anest', clase: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300' },
   MUESTRAS: { etiqueta: '🧪 Muestras', clase: 'bg-teal-100 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300' },
   COSTOS: { etiqueta: '🧾 Costos', clase: 'bg-lime-100 text-lime-700 dark:bg-lime-500/10 dark:text-lime-300' },
+  RADIOGRAFIA: { etiqueta: '🩻 RX', clase: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-500/10 dark:text-cyan-300' },
 }
 const CLINICOS = [
   { valor: 'HOSPITALIZACION', nombre: 'Hospitalización' },
@@ -23,6 +24,7 @@ const CLINICOS = [
   { valor: 'CONSENTIMIENTO', nombre: 'Cirugía y procedimientos (general)' },
   { valor: 'ANESTESIA', nombre: 'Sedación y anestesia' },
   { valor: 'MUESTRAS', nombre: 'Toma de muestras' },
+  { valor: 'RADIOGRAFIA', nombre: 'Toma de radiografías (RX)' },
   { valor: 'COSTOS', nombre: 'Autorización de costos (exámenes, alimentos, procedimientos)' },
   { valor: 'EUTANASIA', nombre: 'Eutanasia' },
   { valor: 'DECLINACION', nombre: 'Declinación de tratamiento / alta voluntaria' },
@@ -64,6 +66,9 @@ const DETALLE = {
   ],
   MUESTRAS: [
     { clave: 'examenes', label: 'Exámenes a tomar *', obligatorio: true, ejemplo: 'Ej: hemograma, química sanguínea, parcial de orina' },
+  ],
+  RADIOGRAFIA: [
+    { clave: 'estudio', label: 'Radiografías a tomar *', obligatorio: true, ejemplo: 'Ej: tórax, dos proyecciones' },
   ],
   // General: autoriza los medicamentos que el veterinario considere, sin listarlos uno por uno
   MEDICACION: [
@@ -156,6 +161,7 @@ const AREAS = [
   { valor: 'CONSENTIMIENTO', nombre: '🩺 Cirugía' },
   { valor: 'ANESTESIA', nombre: '😴 Anestesia' },
   { valor: 'MUESTRAS', nombre: '🧪 Muestras' },
+  { valor: 'RADIOGRAFIA', nombre: '🩻 RX' },
   { valor: 'COSTOS', nombre: '🧾 Costos' },
   { valor: 'EUTANASIA', nombre: '🕊️ Eutanasia' },
   { valor: 'DECLINACION', nombre: '🚫 Declinación' },
@@ -370,7 +376,9 @@ async function firmarVeterinario() {
 }
 
 // Dirección de cada formato clínico en el link general
-const SLUG = { CONSENTIMIENTO: 'cirugia' }
+const SLUG = { CONSENTIMIENTO: 'cirugia', RADIOGRAFIA: 'radiografias' }
+// Respuesta que el veterinario debe ver: un No en reanimación o sedación, o un Sí en preñez
+const respuestaAlerta = linea => /preñada/.test(linea) ? /: Sí$/.test(linea) : /: No( autorizo)?$/.test(linea)
 
 function copiarLink(tipo) {
   if (!tipo) return
@@ -579,7 +587,7 @@ async function guardarRevision() {
           <div v-if="f.respuestasTutor" class="text-xs">
             <span class="text-slate-400 font-bold uppercase text-[9px]">{{ f.tipo === 'COSTOS' ? 'Lo que autorizó el tutor' : 'Respuestas del tutor' }}</span>
             <p v-for="linea in f.respuestasTutor.split('\n')" :key="linea"
-              :class="['text-slate-600 dark:text-slate-300', /: (No|No autorizo)$/.test(linea) && 'font-bold text-red-600 dark:text-red-400']">{{ linea }}</p>
+              :class="['text-slate-600 dark:text-slate-300', respuestaAlerta(linea) && 'font-bold text-red-600 dark:text-red-400']">{{ linea }}</p>
           </div>
 
           <div v-if="f.observaciones" class="text-xs">

@@ -19,6 +19,7 @@ const TIPOS = {
   anestesia: 'ANESTESIA',
   muestras: 'MUESTRAS',
   costos: 'COSTOS',
+  radiografias: 'RADIOGRAFIA',
 }
 const route = useRoute()
 const tipo = TIPOS[route.params.slug]

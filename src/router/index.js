@@ -252,7 +252,7 @@ const routes = [
     meta: { title: 'Formato Vacunación | Pet Station' }
   },
   {
-    path: '/formularios/:slug(hospitalizacion|medicacion|cirugia|eutanasia|declinacion|anestesia|muestras|costos)',
+    path: '/formularios/:slug(hospitalizacion|medicacion|cirugia|eutanasia|declinacion|anestesia|muestras|costos|radiografias)',
     name: 'FormularioClinico',
     component: () => import('@/components/views/formularios/FormularioClinico.vue'),
     meta: { title: 'Documento para firmar | Pet Station' }
