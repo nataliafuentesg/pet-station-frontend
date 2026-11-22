@@ -2,7 +2,6 @@
 import { ref, onMounted, computed, reactive, watch } from 'vue'
 import QRCode from 'qrcode'
 import api from '@/api/axios'
-import FirmaCanvas from '@/components/views/formularios/FirmaCanvas.vue'
 
 const TIPOS = {
   PELUQUERIA: { etiqueta: '✂️ Pelu', clase: 'bg-purple-100 text-purple-700 dark:bg-purple-500/10 dark:text-purple-300' },
@@ -112,7 +111,8 @@ const totalCosto = computed(() => itemsCosto.value.reduce((t, i) => t + i.valor,
 const pesos = v => '$' + Number(v || 0).toLocaleString('es-CO')
 
 const modalVeterinario = ref(null)
-const firmaVet = reactive({ nombre: '', matricula: '', firmaBase64: '' })
+const firmaVet = reactive({ nombre: '', matricula: '' })
+const CLAVE_VETERINARIO = 'admin_veterinario'
 // Lo que el tutor no llenó en el link general lo completa el veterinario al firmar
 const datosVet = reactive({ historiaClinica: '', detalle: {}, tratamientoRechazado: '', items: [] })
 const faltaVet = computed(() => {
@@ -348,7 +348,9 @@ function linkVencido(f) {
 }
 
 function abrirFirmaVeterinario(f) {
-  Object.assign(firmaVet, { nombre: '', matricula: '', firmaBase64: '' })
+  let guardado = {}
+  try { guardado = JSON.parse(localStorage.getItem(CLAVE_VETERINARIO) || '{}') } catch { /* sin datos guardados */ }
+  Object.assign(firmaVet, { nombre: guardado.nombre || '', matricula: guardado.matricula || '' })
   Object.assign(datosVet, { historiaClinica: '', detalle: {}, tratamientoRechazado: '', items: [{ concepto: '', valor: '' }] })
   errorVet.value = ''
   modalVeterinario.value = f
@@ -365,11 +367,13 @@ async function firmarVeterinario() {
       tratamientoRechazado: datosVet.tratamientoRechazado.trim() || null,
       items: faltaVet.value.items ? itemsVet.value : null,
     }
-    await api.patch(`/admin/formularios/${modalVeterinario.value.id}/firma-veterinario`, { ...firmaVet, datos })
+    const veterinario = { nombre: firmaVet.nombre.trim(), matricula: firmaVet.matricula.trim() }
+    await api.patch(`/admin/formularios/${modalVeterinario.value.id}/firma-veterinario`, { ...veterinario, firmaBase64: null, datos })
+    try { localStorage.setItem(CLAVE_VETERINARIO, JSON.stringify(veterinario)) } catch { /* no se pudo recordar */ }
     modalVeterinario.value = null
     await cargar()
   } catch (e) {
-    errorVet.value = e.response?.data?.message || e.response?.data?.error || 'No se pudo guardar la firma'
+    errorVet.value = e.response?.data?.message || e.response?.data?.error || 'No se pudo guardar la revisión'
   } finally {
     firmandoVet.value = false
   }
@@ -628,7 +632,7 @@ async function guardarRevision() {
             </button>
             <button v-if="f.estado === 'PENDIENTE_VETERINARIO'" @click.stop="abrirFirmaVeterinario(f)"
               class="flex-1 py-2 bg-amber-500 text-white font-black uppercase text-[9px] tracking-widest rounded-xl hover:bg-amber-600 transition-colors">
-              ✍️ Firmar como veterinario
+              🩺 Revisar y completar
             </button>
             <button v-if="f.estado !== 'PENDIENTE_TUTOR'" @click.stop="descargarPdf(f)"
               class="flex-1 py-2 bg-[#152C77] text-white font-black uppercase text-[9px] tracking-widest rounded-xl hover:bg-[#DE1F27] transition-colors">
@@ -899,7 +903,7 @@ async function guardarRevision() {
         <div class="flex items-center justify-between">
           <div>
             <p class="text-[9px] font-black uppercase tracking-widest text-slate-400">{{ modalVeterinario.radicado }}</p>
-            <h3 class="font-black text-slate-800 dark:text-white">Firma del médico veterinario</h3>
+            <h3 class="font-black text-slate-800 dark:text-white">Revisión del médico veterinario</h3>
             <p class="text-xs text-slate-400">{{ modalVeterinario.nombreCliente }} · 🐾 {{ modalVeterinario.nombreMascota }}</p>
           </div>
           <button @click="modalVeterinario = null" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
@@ -949,13 +953,11 @@ async function guardarRevision() {
           <input v-model="firmaVet.matricula" type="text"
             class="w-full border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-white/5 dark:text-white focus:outline-none focus:border-[#152C77]" />
         </div>
-        <div class="bg-white rounded-xl">
-          <FirmaCanvas @firmado="v => firmaVet.firmaBase64 = v" />
-        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">El PDF dice que este médico informó y revisó el formato. No se dibuja firma.</p>
         <p v-if="errorVet" class="text-red-500 text-sm">{{ errorVet }}</p>
-        <button @click="firmarVeterinario" :disabled="firmandoVet || !datosVetCompletos || !firmaVet.nombre.trim() || !firmaVet.matricula.trim() || !firmaVet.firmaBase64"
+        <button @click="firmarVeterinario" :disabled="firmandoVet || !datosVetCompletos || !firmaVet.nombre.trim() || !firmaVet.matricula.trim()"
           class="w-full py-3.5 bg-[#152C77] text-white font-black uppercase text-[10px] tracking-widest rounded-2xl hover:bg-[#DE1F27] transition-colors disabled:opacity-50">
-          {{ firmandoVet ? 'Guardando...' : 'Firmar y enviar copia al tutor' }}
+          {{ firmandoVet ? 'Guardando...' : 'Revisado: enviar copia al tutor' }}
         </button>
       </div>
     </div>
