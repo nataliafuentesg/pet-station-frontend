@@ -284,7 +284,7 @@ const hoy = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOS
 
 const TIPOS = {
   PELUQUERIA: 'Peluquería', GUARDERIA: 'Guardería', VACUNACION: 'Vacunación', HOSPITALIZACION: 'Hospitalización',
-  MEDICACION: 'Medicación', CONSENTIMIENTO: 'Consentimiento', EUTANASIA: 'Eutanasia', DECLINACION: 'Declinación',
+  MEDICACION: 'Medicación', CONSENTIMIENTO: 'Consentimiento', EUTANASIA: 'Eutanasia', DECLINACION: 'Declinación', ANESTESIA: 'Anestesia', MUESTRAS: 'Toma de muestras', COSTOS: 'Autorización de costos',
 };
 const COMO = { PLANTILLA: 'Enviado automático', MANUAL: 'Escrito desde WhatsApp', OMITIDO: 'Omitido' };
 const nombreTipo = t => TIPOS[t] || t;

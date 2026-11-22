@@ -30,14 +30,24 @@ const form = reactive({
   observaciones: '',
 })
 
-// Qué vacuna aplicar lo decide el veterinario en la consulta
+// Qué vacuna aplicar lo decide el veterinario en la consulta; estas respuestas le avisan si hay que revisar antes
+const enferma = ref(null)
+const queTiene = ref('')
+const medicamentos = ref(null)
+const cualesMedicamentos = ref('')
 const reaccionesPrevias = ref(null)
 const cualesReacciones = ref('')
+const gestacion = ref(null)
+const esHembra = computed(() => form.sexo === 'Hembra')
+const conDetalle = (respuesta, detalle) => respuesta === false || (respuesta === true && !!detalle.trim())
 // El carnet no va en el borrador: pesa demasiado para sessionStorage
 const carnet = ref(null)
 
 const preguntasCompletas = computed(() =>
-  (reaccionesPrevias.value === false || (reaccionesPrevias.value === true && !!cualesReacciones.value.trim()))
+  conDetalle(enferma.value, queTiene.value) &&
+  conDetalle(medicamentos.value, cualesMedicamentos.value) &&
+  conDetalle(reaccionesPrevias.value, cualesReacciones.value) &&
+  (!esHembra.value || gestacion.value !== null)
 )
 
 const hoy = new Date().toLocaleDateString('en-CA') // yyyy-MM-dd local, para no aceptar fechas futuras
@@ -51,7 +61,7 @@ const radicado = ref('')
 const copiaEnviada = ref(false)
 const confirmandoCorreo = ref(false)
 const borrador = usarBorrador('VACUNACION', paso, {
-  form, reaccionesPrevias, cualesReacciones,
+  form, enferma, queTiene, medicamentos, cualesMedicamentos, reaccionesPrevias, cualesReacciones, gestacion,
   sesion, cedulaGuardada, correoVerificado, versionAceptada
 })
 const avisoBorrador = borrador.aviso
@@ -106,7 +116,10 @@ async function enviar() {
       tipo: 'VACUNACION',
       ...form,
       checklistJson: JSON.stringify({
-        reaccionesPrevias: reaccionesPrevias.value ? `Sí: ${cualesReacciones.value.trim()}` : 'No'
+        enfermaRecientemente: enferma.value ? `Sí: ${queTiene.value.trim()}` : 'No',
+        medicamentos: medicamentos.value ? `Sí: ${cualesMedicamentos.value.trim()}` : 'No',
+        reaccionesPrevias: reaccionesPrevias.value ? `Sí: ${cualesReacciones.value.trim()}` : 'No',
+        ...(esHembra.value && { gestacion: gestacion.value ? 'Sí' : 'No' })
       }),
       carnetVacunas: carnet.value?.dataUrl || null,
       firmaBase64: firmaBase64.value,
@@ -234,7 +247,16 @@ async function enviar() {
 
         <div class="bg-white rounded-2xl p-5 shadow-sm">
           <h2 class="font-black uppercase text-sm text-[#152C77] mb-4 tracking-wide">Antes de vacunar</h2>
-          <div class="space-y-3">
+          <div class="space-y-4">
+            <PreguntaSiNo v-model="enferma" pregunta="¿Ha estado enfermo(a) en los últimos días? (vómito, diarrea, tos, fiebre, decaimiento)">
+              <input v-model="queTiene" type="text" placeholder="¿Qué ha tenido? *"
+                class="mt-2 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#152C77]" />
+            </PreguntaSiNo>
+            <PreguntaSiNo v-model="medicamentos" pregunta="¿Está tomando algún medicamento?">
+              <input v-model="cualesMedicamentos" type="text" placeholder="¿Cuál? *"
+                class="mt-2 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#152C77]" />
+            </PreguntaSiNo>
+            <PreguntaSiNo v-if="esHembra" v-model="gestacion" pregunta="¿Está preñada o lactando?" />
             <PreguntaSiNo v-model="reaccionesPrevias" pregunta="¿Ha tenido reacciones a vacunas antes?">
               <input v-model="cualesReacciones" type="text" placeholder="¿Qué le pasó? *"
                 class="mt-2 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#152C77]" />
@@ -245,7 +267,7 @@ async function enviar() {
 
         <div class="bg-white rounded-2xl p-5 shadow-sm">
           <label class="text-xs font-bold text-gray-500 uppercase tracking-wide block mb-1">Observaciones adicionales</label>
-          <textarea v-model="form.observaciones" rows="2" placeholder="Si está enferma o toma algún medicamento, cuéntanos aquí"
+          <textarea v-model="form.observaciones" rows="2" placeholder="Algo más que debamos saber"
             class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#152C77]"></textarea>
         </div>
 

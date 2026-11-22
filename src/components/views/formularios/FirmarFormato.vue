@@ -7,6 +7,7 @@ import OtpVerificacion from './OtpVerificacion.vue'
 import TerminosFormulario from './TerminosFormulario.vue'
 import ConfirmarCorreo from './ConfirmarCorreo.vue'
 import CampoCedula from './CampoCedula.vue'
+import PreguntaSiNo from './PreguntaSiNo.vue'
 
 const route = useRoute()
 // El token viaja después del # para que no llegue a logs ni a herramientas de analítica
@@ -25,6 +26,16 @@ const enviando = ref(false)
 const error = ref('')
 const radicado = ref('')
 const copiaPendiente = ref(false)
+// Preguntas del formato (RCP, ayuno) y Sí/No por ítem en la autorización de costos
+const respuestas = reactive({})
+const itemsAutorizados = ref([])
+const pesos = v => '$' + Number(v || 0).toLocaleString('es-CO')
+const totalAutorizado = computed(() =>
+  (documento.value?.items || []).reduce((t, item, i) => t + (itemsAutorizados.value[i] === true ? item.valor : 0), 0))
+const respuestasCompletas = computed(() =>
+  (documento.value?.preguntas || []).every(p => p.tipo === 'SI_NO' ? ['Sí', 'No'].includes(respuestas[p.clave]) : /^\d{2}:\d{2}$/.test(respuestas[p.clave] || '')) &&
+  itemsAutorizados.value.every(v => v === true || v === false)
+)
 
 // El tutor escribe sus datos y los de la mascota; vienen llenos con lo que puso el equipo o con formatos anteriores
 const tutor = reactive({
@@ -45,7 +56,7 @@ function elegirMascota(m) {
 const esDeclinacion = computed(() => documento.value?.terminos.tipo === 'DECLINACION')
 const correoValido = computed(() => !email.value.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()))
 const puedeContinuar = computed(() =>
-  terminos.value.aceptado && correoValido.value && (!esDeclinacion.value || motivo.value.trim())
+  terminos.value.aceptado && correoValido.value && (!esDeclinacion.value || motivo.value.trim()) && respuestasCompletas.value
 )
 const preambulo = computed(() => {
   const cedula = tutor.cedula.toString().trim() || `terminada en ${cedulaGuardada.value}`
@@ -73,6 +84,7 @@ async function onVerificado() {
   try {
     const { data } = await api.post('/formularios/firmar/documento', { token })
     documento.value = data
+    itemsAutorizados.value = (data.items || []).map(() => null)
     const perfil = data.perfil?.encontrado ? data.perfil : {}
     email.value = data.email || perfil.email || ''
     tutor.nombreCliente = data.nombreCliente || perfil.nombreCliente || ''
@@ -115,7 +127,8 @@ async function enviar() {
         ...tutor,
         cedula: tutor.cedula.toString().trim() || null,
         usarCedulaGuardada: !!cedulaGuardada.value
-      }
+      },
+      respuestas: { preguntas: { ...respuestas }, itemsAutorizados: itemsAutorizados.value }
     })
     radicado.value = data.radicado
     copiaPendiente.value = data.copiaPendiente
@@ -254,6 +267,32 @@ async function enviar() {
           <p class="text-xs text-gray-400 mt-3">Si algo de esto no es lo que hablaste con el veterinario, no firmes y avísale al equipo.</p>
         </div>
 
+        <div v-if="documento.items?.length" class="bg-white rounded-2xl p-5 shadow-sm">
+          <p class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">¿Qué autorizas?</p>
+          <p class="text-xs text-gray-400 mb-4">Marca Sí o No en cada uno. Lo que marques No no se hará.</p>
+          <div class="space-y-4">
+            <PreguntaSiNo v-for="(item, i) in documento.items" :key="i" v-model="itemsAutorizados[i]"
+              :pregunta="`${item.concepto} · ${pesos(item.valor)}`" />
+          </div>
+          <div class="flex justify-between items-center mt-5 pt-4 border-t border-gray-100">
+            <span class="text-xs font-bold text-gray-500 uppercase tracking-wide">Total autorizado</span>
+            <span class="text-lg font-black text-[#152C77]">{{ pesos(totalAutorizado) }}</span>
+          </div>
+        </div>
+
+        <div v-if="documento.preguntas?.length" class="bg-white rounded-2xl p-5 shadow-sm space-y-4">
+          <p class="text-xs font-bold text-gray-500 uppercase tracking-wide">Antes de firmar</p>
+          <template v-for="p in documento.preguntas" :key="p.clave">
+            <PreguntaSiNo v-if="p.tipo === 'SI_NO'" v-model="respuestas[p.clave]" :pregunta="p.texto"
+              :opciones="[['Sí', 'Sí'], ['No', 'No']]" />
+            <div v-else>
+              <label class="text-sm text-gray-700 block mb-1.5">{{ p.texto }} <span class="text-red-500">*</span></label>
+              <input v-model="respuestas[p.clave]" type="time"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#152C77]" />
+            </div>
+          </template>
+        </div>
+
         <div v-if="esDeclinacion" class="bg-white rounded-2xl p-5 shadow-sm space-y-3">
           <div>
             <p class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Tratamiento o procedimiento rechazado</p>
@@ -274,6 +313,8 @@ async function enviar() {
             class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#152C77]" />
           <p v-if="!correoValido" class="text-xs text-red-500 mt-1">Revisa el correo, parece incompleto.</p>
         </div>
+
+        <p v-if="terminos.aceptado && !respuestasCompletas" class="text-xs text-center text-gray-500">Responde todas las preguntas marcadas con * para continuar.</p>
 
         <button @click="continuar" :disabled="!puedeContinuar"
           class="w-full py-4 bg-[#152C77] text-white font-black uppercase text-sm tracking-widest rounded-2xl disabled:opacity-40 active:scale-95 transition-transform">

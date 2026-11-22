@@ -13,11 +13,17 @@ const TIPOS = {
   CONSENTIMIENTO: { etiqueta: '🩺 Cirugía', clase: 'bg-blue-100 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300' },
   EUTANASIA: { etiqueta: '🕊️ Eutan', clase: 'bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-slate-200' },
   DECLINACION: { etiqueta: '🚫 Declin', clase: 'bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-300' },
+  ANESTESIA: { etiqueta: '😴 Anest', clase: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300' },
+  MUESTRAS: { etiqueta: '🧪 Muestras', clase: 'bg-teal-100 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300' },
+  COSTOS: { etiqueta: '🧾 Costos', clase: 'bg-lime-100 text-lime-700 dark:bg-lime-500/10 dark:text-lime-300' },
 }
 const CLINICOS = [
   { valor: 'HOSPITALIZACION', nombre: 'Hospitalización' },
   { valor: 'MEDICACION', nombre: 'Medicación' },
-  { valor: 'CONSENTIMIENTO', nombre: 'Cirugía y procedimientos (incluye anestesia y exámenes)' },
+  { valor: 'CONSENTIMIENTO', nombre: 'Cirugía y procedimientos (general)' },
+  { valor: 'ANESTESIA', nombre: 'Sedación y anestesia' },
+  { valor: 'MUESTRAS', nombre: 'Toma de muestras' },
+  { valor: 'COSTOS', nombre: 'Autorización de costos (exámenes, alimentos, procedimientos)' },
   { valor: 'EUTANASIA', nombre: 'Eutanasia' },
   { valor: 'DECLINACION', nombre: 'Declinación de tratamiento / alta voluntaria' },
 ]
@@ -50,7 +56,14 @@ const DETALLE = {
   HOSPITALIZACION: [
     { clave: 'motivo', label: 'Motivo de la hospitalización *', obligatorio: true },
     { clave: 'costoDia', label: 'Costo estimado por día *', obligatorio: true, ejemplo: 'Ej: $180.000' },
-    { clave: 'abono', label: 'Abono', ejemplo: 'Ej: $300.000' },
+    { clave: 'abono', label: 'Abono al ingreso *', obligatorio: true, ejemplo: 'Ej: 90 % de la cotización ($450.000)' },
+    { clave: 'horarioReportes', label: 'Horario de reportes', ejemplo: 'Ej: 11 a. m. y 5 p. m. por WhatsApp' },
+  ],
+  ANESTESIA: [
+    { clave: 'procedimiento', label: 'Procedimiento *', obligatorio: true, ejemplo: 'Ej: profilaxis dental, castración' },
+  ],
+  MUESTRAS: [
+    { clave: 'examenes', label: 'Exámenes a tomar *', obligatorio: true, ejemplo: 'Ej: hemograma, química sanguínea, parcial de orina' },
   ],
   // General: autoriza los medicamentos que el veterinario considere, sin listarlos uno por uno
   MEDICACION: [
@@ -61,7 +74,7 @@ const DETALLE = {
 // El tutor llena su cédula y los datos de la mascota al abrir el link; aquí solo lo necesario para mandárselo
 const nuevoVacio = () => ({
   tipo: 'HOSPITALIZACION', nombreCliente: '', telefono: '', email: '', nombreMascota: '',
-  historiaClinica: '', tratamientoRechazado: '', detalle: {}
+  historiaClinica: '', tratamientoRechazado: '', detalle: {}, items: [{ concepto: '', valor: '' }]
 })
 const modalNuevo = ref(false)
 const nuevo = reactive(nuevoVacio())
@@ -83,11 +96,41 @@ const linkAbiertoIgual = computed(() => {
 const nuevoValido = computed(() =>
   nuevo.telefono.replace(/\D/g, '').length >= 10 &&
   (nuevo.tipo !== 'DECLINACION' || nuevo.tratamientoRechazado.trim()) &&
-  (DETALLE[nuevo.tipo] || []).every(d => !d.obligatorio || nuevo.detalle[d.clave]?.trim())
+  (DETALLE[nuevo.tipo] || []).every(d => !d.obligatorio || nuevo.detalle[d.clave]?.trim()) &&
+  (nuevo.tipo !== 'COSTOS' || itemsCosto.value.length > 0 && itemsCosto.value.length === nuevo.items.filter(i => i.concepto.trim() || i.valor !== '').length)
 )
+// Solo los renglones completos; uno a medio llenar bloquea el botón para que no se pierda
+const itemsCosto = computed(() => nuevo.items
+  .filter(i => i.concepto.trim() && i.valor !== '' && Number(i.valor) >= 0)
+  .map(i => ({ concepto: i.concepto.trim(), valor: Math.round(Number(i.valor)) })))
+const totalCosto = computed(() => itemsCosto.value.reduce((t, i) => t + i.valor, 0))
+const pesos = v => '$' + Number(v || 0).toLocaleString('es-CO')
 
 const modalVeterinario = ref(null)
 const firmaVet = reactive({ nombre: '', matricula: '', firmaBase64: '' })
+// Lo que el tutor no llenó en el link general lo completa el veterinario al firmar
+const datosVet = reactive({ historiaClinica: '', detalle: {}, tratamientoRechazado: '', items: [] })
+const faltaVet = computed(() => {
+  const f = modalVeterinario.value
+  if (!f) return {}
+  return {
+    historiaClinica: !f.historiaClinica,
+    detalle: !!DETALLE[f.tipo] && !f.detalleClinico,
+    tratamientoRechazado: f.tipo === 'DECLINACION' && !f.tratamientoRechazado,
+    items: f.tipo === 'COSTOS' && !f.itemsCostoJson,
+  }
+})
+const itemsVet = computed(() => datosVet.items
+  .filter(i => i.concepto.trim() && i.valor !== '' && Number(i.valor) >= 0)
+  .map(i => ({ concepto: i.concepto.trim(), valor: Math.round(Number(i.valor)) })))
+const datosVetCompletos = computed(() => {
+  const falta = faltaVet.value
+  const tipo = modalVeterinario.value?.tipo
+  return (!falta.historiaClinica || datosVet.historiaClinica.trim()) &&
+    (!falta.detalle || DETALLE[tipo].every(d => !d.obligatorio || datosVet.detalle[d.clave]?.trim())) &&
+    (!falta.tratamientoRechazado || datosVet.tratamientoRechazado.trim()) &&
+    (!falta.items || itemsVet.value.length > 0 && itemsVet.value.length === datosVet.items.filter(i => i.concepto.trim() || i.valor !== '').length)
+})
 const firmandoVet = ref(false)
 const errorVet = ref('')
 
@@ -111,6 +154,9 @@ const AREAS = [
   { valor: 'HOSPITALIZACION', nombre: '🏥 Hospitalización' },
   { valor: 'MEDICACION', nombre: '💊 Medicación' },
   { valor: 'CONSENTIMIENTO', nombre: '🩺 Cirugía' },
+  { valor: 'ANESTESIA', nombre: '😴 Anestesia' },
+  { valor: 'MUESTRAS', nombre: '🧪 Muestras' },
+  { valor: 'COSTOS', nombre: '🧾 Costos' },
   { valor: 'EUTANASIA', nombre: '🕊️ Eutanasia' },
   { valor: 'DECLINACION', nombre: '🚫 Declinación' },
 ]
@@ -235,7 +281,8 @@ async function crearFormato(forzar = false) {
   errorNuevo.value = ''
   try {
     const detalle = Object.fromEntries((DETALLE[nuevo.tipo] || []).map(d => [d.clave, nuevo.detalle[d.clave] || '']))
-    const { data } = await api.post('/admin/formularios/clinicos', { ...nuevo, detalle }, { params: forzar ? { forzar: true } : undefined })
+    const items = nuevo.tipo === 'COSTOS' ? itemsCosto.value : null
+    const { data } = await api.post('/admin/formularios/clinicos', { ...nuevo, detalle, items }, { params: forzar ? { forzar: true } : undefined })
     modalNuevo.value = false
     await mostrarLink(data, nuevo)
     await cargar()
@@ -296,6 +343,7 @@ function linkVencido(f) {
 
 function abrirFirmaVeterinario(f) {
   Object.assign(firmaVet, { nombre: '', matricula: '', firmaBase64: '' })
+  Object.assign(datosVet, { historiaClinica: '', detalle: {}, tratamientoRechazado: '', items: [{ concepto: '', valor: '' }] })
   errorVet.value = ''
   modalVeterinario.value = f
 }
@@ -304,7 +352,14 @@ async function firmarVeterinario() {
   firmandoVet.value = true
   errorVet.value = ''
   try {
-    await api.patch(`/admin/formularios/${modalVeterinario.value.id}/firma-veterinario`, firmaVet)
+    const tipo = modalVeterinario.value.tipo
+    const datos = {
+      historiaClinica: datosVet.historiaClinica.trim() || null,
+      detalle: faltaVet.value.detalle ? Object.fromEntries(DETALLE[tipo].map(d => [d.clave, datosVet.detalle[d.clave] || ''])) : null,
+      tratamientoRechazado: datosVet.tratamientoRechazado.trim() || null,
+      items: faltaVet.value.items ? itemsVet.value : null,
+    }
+    await api.patch(`/admin/formularios/${modalVeterinario.value.id}/firma-veterinario`, { ...firmaVet, datos })
     modalVeterinario.value = null
     await cargar()
   } catch (e) {
@@ -314,9 +369,13 @@ async function firmarVeterinario() {
   }
 }
 
+// Dirección de cada formato clínico en el link general
+const SLUG = { CONSENTIMIENTO: 'cirugia' }
+
 function copiarLink(tipo) {
+  if (!tipo) return
   const base = window.location.origin
-  const path = `/formularios/${tipo.toLowerCase()}`
+  const path = `/formularios/${SLUG[tipo] || tipo.toLowerCase()}`
   navigator.clipboard?.writeText(base + path)
     .then(() => alert('Link copiado al portapapeles'))
     .catch(() => alert(base + path))
@@ -324,6 +383,13 @@ function copiarLink(tipo) {
 
 function formatFecha(ts) {
   return new Date(ts).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' })
+}
+
+const PREGUNTAS_VACUNA = {
+  enfermaRecientemente: '¿Enfermo(a) en los últimos días?',
+  medicamentos: '¿Toma medicamentos?',
+  reaccionesPrevias: '¿Reacciones a vacunas antes?',
+  gestacion: '¿Preñada o lactando?',
 }
 
 function checklist(f) {
@@ -374,10 +440,11 @@ async function guardarRevision() {
         <h1 class="text-2xl font-[1000] uppercase italic text-slate-800 dark:text-white">Formularios</h1>
       </div>
       <div class="flex flex-wrap gap-2">
-        <button @click="abrirNuevo"
-          class="px-4 py-2 text-[9px] font-black uppercase tracking-widest bg-[#152C77] text-white rounded-xl hover:bg-[#DE1F27] transition-colors">
-          ＋ Formato clínico
-        </button>
+        <select @change="e => { copiarLink(e.target.value); e.target.value = '' }" aria-label="Copiar link de un formato clínico"
+          class="px-4 py-2 text-[9px] font-black uppercase tracking-widest bg-[#152C77] text-white rounded-xl hover:bg-[#DE1F27] transition-colors cursor-pointer">
+          <option value="">📋 Link formato clínico</option>
+          <option v-for="t in CLINICOS" :key="t.valor" :value="t.valor">{{ t.nombre }}</option>
+        </select>
         <button @click="copiarLink('PELUQUERIA')"
           class="px-4 py-2 text-[9px] font-black uppercase tracking-widest bg-[#152C77]/10 text-[#152C77] dark:text-blue-300 rounded-xl hover:bg-[#152C77]/20 transition-colors">
           📋 Link Peluquería
@@ -499,6 +566,20 @@ async function guardarRevision() {
           <div v-if="f.detalleClinico" class="text-xs">
             <span class="text-slate-400 font-bold uppercase text-[9px]">Indicación del veterinario</span>
             <p v-for="linea in f.detalleClinico.split('\n')" :key="linea" class="text-slate-600 dark:text-slate-300">{{ linea }}</p>
+          </div>
+
+          <div v-if="f.tipo === 'VACUNACION' && f.checklistJson" class="text-xs">
+            <span class="text-slate-400 font-bold uppercase text-[9px]">Antes de vacunar</span>
+            <p v-for="(valor, clave) in checklist(f)" :key="clave"
+              :class="['text-slate-600 dark:text-slate-300', String(valor).startsWith('Sí') && 'font-bold text-red-600 dark:text-red-400']">
+              {{ PREGUNTAS_VACUNA[clave] || clave }}: {{ valor }}
+            </p>
+          </div>
+
+          <div v-if="f.respuestasTutor" class="text-xs">
+            <span class="text-slate-400 font-bold uppercase text-[9px]">{{ f.tipo === 'COSTOS' ? 'Lo que autorizó el tutor' : 'Respuestas del tutor' }}</span>
+            <p v-for="linea in f.respuestasTutor.split('\n')" :key="linea"
+              :class="['text-slate-600 dark:text-slate-300', /: (No|No autorizo)$/.test(linea) && 'font-bold text-red-600 dark:text-red-400']">{{ linea }}</p>
           </div>
 
           <div v-if="f.observaciones" class="text-xs">
@@ -731,6 +812,23 @@ async function guardarRevision() {
                 class="w-full border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-white/5 dark:text-white focus:outline-none focus:border-[#152C77]" />
             </div>
           </div>
+          <div v-if="nuevo.tipo === 'COSTOS'" class="space-y-2 pt-2 border-t border-slate-100 dark:border-white/10">
+            <p class="text-[9px] font-black uppercase tracking-widest text-[#152C77] dark:text-blue-300">Ítems y valores *</p>
+            <p class="text-[10px] text-slate-400">El tutor marca Sí o No en cada uno antes de firmar.</p>
+            <div v-for="(item, i) in nuevo.items" :key="i" class="flex gap-2 items-center">
+              <input v-model="item.concepto" type="text" placeholder="Ej: Hemograma"
+                class="flex-1 min-w-0 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-white/5 dark:text-white focus:outline-none focus:border-[#152C77]" />
+              <input v-model="item.valor" type="number" min="0" step="1000" inputmode="numeric" placeholder="Valor"
+                class="w-28 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-white/5 dark:text-white focus:outline-none focus:border-[#152C77]" />
+              <button type="button" @click="nuevo.items.length > 1 ? nuevo.items.splice(i, 1) : (nuevo.items[0] = { concepto: '', valor: '' })"
+                class="text-slate-400 hover:text-red-500 text-lg px-1" aria-label="Quitar ítem">✕</button>
+            </div>
+            <div class="flex items-center justify-between">
+              <button type="button" @click="nuevo.items.push({ concepto: '', valor: '' })" :disabled="nuevo.items.length >= 30"
+                class="text-xs font-bold text-[#152C77] dark:text-blue-300 disabled:opacity-40">+ Agregar ítem</button>
+              <span class="text-xs font-bold text-slate-500">Total: {{ pesos(totalCosto) }}</span>
+            </div>
+          </div>
           <div v-if="nuevo.tipo === 'DECLINACION'">
             <label class="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Tratamiento o procedimiento rechazado *</label>
             <textarea v-model="nuevo.tratamientoRechazado" rows="2"
@@ -798,6 +896,41 @@ async function guardarRevision() {
           </div>
           <button @click="modalVeterinario = null" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
         </div>
+        <div v-if="modalVeterinario.respuestasTutor && modalVeterinario.tipo !== 'COSTOS'" class="text-xs rounded-xl bg-slate-50 dark:bg-white/5 p-3">
+          <p class="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Respuestas del tutor</p>
+          <p v-for="linea in modalVeterinario.respuestasTutor.split('\n')" :key="linea" class="text-slate-600 dark:text-slate-300">{{ linea }}</p>
+        </div>
+        <div v-if="Object.values(faltaVet).some(Boolean)" class="space-y-3 pb-3 border-b border-slate-100 dark:border-white/10">
+          <p class="text-[9px] font-black uppercase tracking-widest text-[#152C77] dark:text-blue-300">Completa antes de firmar</p>
+          <div v-if="faltaVet.historiaClinica">
+            <label class="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Historia clínica No. *</label>
+            <input v-model="datosVet.historiaClinica" type="text" class="w-full border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-white/5 dark:text-white focus:outline-none focus:border-[#152C77]" />
+          </div>
+          <template v-if="faltaVet.detalle">
+            <div v-for="d in DETALLE[modalVeterinario.tipo]" :key="d.clave">
+              <label class="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">{{ d.label }}</label>
+              <input v-model="datosVet.detalle[d.clave]" type="text" :placeholder="d.ejemplo" class="w-full border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-white/5 dark:text-white focus:outline-none focus:border-[#152C77]" />
+            </div>
+          </template>
+          <div v-if="faltaVet.tratamientoRechazado">
+            <label class="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Tratamiento o procedimiento rechazado *</label>
+            <textarea v-model="datosVet.tratamientoRechazado" rows="2" class="w-full border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-white/5 dark:text-white focus:outline-none focus:border-[#152C77]"></textarea>
+          </div>
+          <div v-if="faltaVet.items" class="space-y-2">
+            <label class="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Ítems y valores que autorizó el tutor *</label>
+            <div v-for="(item, i) in datosVet.items" :key="i" class="flex gap-2 items-center">
+              <input v-model="item.concepto" type="text" placeholder="Ej: Hemograma" class="flex-1 min-w-0 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-white/5 dark:text-white focus:outline-none focus:border-[#152C77]" />
+              <input v-model="item.valor" type="number" min="0" step="1000" inputmode="numeric" placeholder="Valor" class="w-28 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-white/5 dark:text-white focus:outline-none focus:border-[#152C77]" />
+              <button type="button" @click="datosVet.items.length > 1 ? datosVet.items.splice(i, 1) : (datosVet.items[0] = { concepto: '', valor: '' })"
+                class="text-slate-400 hover:text-red-500 text-lg px-1" aria-label="Quitar ítem">✕</button>
+            </div>
+            <div class="flex items-center justify-between">
+              <button type="button" @click="datosVet.items.push({ concepto: '', valor: '' })" :disabled="datosVet.items.length >= 30"
+                class="text-xs font-bold text-[#152C77] dark:text-blue-300 disabled:opacity-40">+ Agregar ítem</button>
+              <span class="text-xs font-bold text-slate-500">Total: {{ pesos(itemsVet.reduce((t, i) => t + i.valor, 0)) }}</span>
+            </div>
+          </div>
+        </div>
         <div>
           <label class="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Nombre del médico veterinario *</label>
           <input v-model="firmaVet.nombre" type="text"
@@ -812,7 +945,7 @@ async function guardarRevision() {
           <FirmaCanvas @firmado="v => firmaVet.firmaBase64 = v" />
         </div>
         <p v-if="errorVet" class="text-red-500 text-sm">{{ errorVet }}</p>
-        <button @click="firmarVeterinario" :disabled="firmandoVet || !firmaVet.nombre.trim() || !firmaVet.matricula.trim() || !firmaVet.firmaBase64"
+        <button @click="firmarVeterinario" :disabled="firmandoVet || !datosVetCompletos || !firmaVet.nombre.trim() || !firmaVet.matricula.trim() || !firmaVet.firmaBase64"
           class="w-full py-3.5 bg-[#152C77] text-white font-black uppercase text-[10px] tracking-widest rounded-2xl hover:bg-[#DE1F27] transition-colors disabled:opacity-50">
           {{ firmandoVet ? 'Guardando...' : 'Firmar y enviar copia al tutor' }}
         </button>
