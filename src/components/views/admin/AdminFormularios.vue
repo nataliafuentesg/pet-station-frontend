@@ -56,8 +56,8 @@ const revisionCompleta = computed(() =>
 const DETALLE = {
   HOSPITALIZACION: [
     { clave: 'motivo', label: 'Motivo de la hospitalización *', obligatorio: true },
-    { clave: 'costoDia', label: 'Costo estimado por día *', obligatorio: true, ejemplo: 'Ej: $180.000' },
-    { clave: 'abono', label: 'Abono al ingreso *', obligatorio: true, ejemplo: 'Ej: 90 % de la cotización ($450.000)' },
+    { clave: 'presupuesto', label: 'Presupuesto estimado *', obligatorio: true, ejemplo: 'Ej: $1.200.000 por 3 días' },
+    { clave: 'abono', label: 'Abono al ingreso *', obligatorio: true, ejemplo: 'Ej: $600.000' },
     { clave: 'horarioReportes', label: 'Horario de reportes', ejemplo: 'Ej: 11 a. m. y 5 p. m. por WhatsApp' },
   ],
   ANESTESIA: [
