@@ -10,7 +10,7 @@ const { trackViewService } = useTracking();
 const { trackView, trackWaClick } = useWaTracking();
 
 const URL_PAGINA = 'https://petstationvet.com/servicios/ortopedia';
-const TELEFONO = '573053462413';
+const TELEFONO = '573208221778';
 
 const waLink = (motivo) => {
   const msj = `Hola Pet Station! 🐾\nQuiero una valoración de ortopedia con el Dr. Fontecha${motivo ? ` por: *${motivo}*` : ''}.`;
@@ -483,7 +483,7 @@ onMounted(() => {
           </a>
           <a :href="`tel:+${TELEFONO}`"
             class="inline-flex items-center justify-center gap-2 border-2 border-[#152C77] dark:border-white/30 text-[#152C77] dark:text-white px-8 py-5 rounded-2xl font-[1000] uppercase text-[11px] tracking-widest hover:border-[#DE1F27] hover:text-[#DE1F27] transition-colors">
-            📞 305 346 2413
+            📞 320 822 1778
           </a>
         </div>
       </section>
