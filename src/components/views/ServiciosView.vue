@@ -112,12 +112,12 @@
         <router-link to="/servicios/ortopedia"
           class="reveal-child group flex items-center justify-between gap-6 bg-slate-50 dark:bg-white/5 rounded-[2rem] p-7 border border-slate-100 dark:border-white/10 hover:border-[#152C77] dark:hover:border-[#DE1F27] hover:shadow-lg transition-all duration-300" style="--cd:0">
           <div class="space-y-2">
-            <span class="text-[8px] font-black uppercase text-[#152C77] dark:text-white/40 tracking-widest">TPLO · TTA · Prótesis de Cadera</span>
+            <span class="text-[8px] font-black uppercase text-[#152C77] dark:text-white/40 tracking-widest">TPLO · TTA · Rótula · Fracturas</span>
             <h3 class="text-xl md:text-2xl font-[1000] uppercase italic text-[#152C77] dark:text-white leading-tight">
               Ortopedia &<br />Traumatología
             </h3>
             <p class="text-slate-500 dark:text-slate-400 font-bold uppercase text-[10px] leading-relaxed max-w-md">
-              Dr. Pedro Fontecha Umaña · Especialista con 20 años de experiencia internacional. Cirugía avanzada de huesos, articulaciones y columna vertebral.
+              Dr. Pedro Fontecha Umaña · Especialista con 20 años de experiencia internacional. Cirugía de huesos y articulaciones para perros y gatos.
             </p>
             <span class="inline-flex items-center gap-1 text-[9px] font-black uppercase text-[#152C77] dark:text-white mt-2 group-hover:gap-3 transition-all">
               Ver especialidad →

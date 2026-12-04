@@ -68,8 +68,8 @@ const routes = [
     path: '/servicios/ortopedia',
     component: () => import('../components/views/OrtopediaView.vue'),
     meta: {
-      title: 'Cirujano Ortopedista Veterinario en Chía · TPLO, TTA, Displasia | Pet Station',
-      description: '¿Tu perro tiene el ligamento cruzado roto o displasia de cadera? Dr. Pedro Fontecha — especialista en TPLO, TTA y prótesis de cadera. Ortopedia veterinaria en Chía, Bogotá y Cundinamarca.'
+      title: 'Ortopedista Veterinario en Chía · TPLO, Ligamento Cruzado y Fracturas | Pet Station',
+      description: 'Ortopedia y traumatología veterinaria en Chía con el Dr. Pedro Fontecha, +20 años de experiencia. Ligamento cruzado (TPLO, TTA), luxación de rótula, cadera y fracturas en perros y gatos.'
     }
   },
   {

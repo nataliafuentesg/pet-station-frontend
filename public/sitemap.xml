@@ -16,6 +16,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://petstationvet.com/servicios/ortopedia</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://petstationvet.com/servicios/medicina</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
