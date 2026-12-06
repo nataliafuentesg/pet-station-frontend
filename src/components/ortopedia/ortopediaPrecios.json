@@ -1,22 +1,15 @@
-// Precios al público de ortopedia (lista + 15 %, redondeados al millar), con honorarios, materiales de osteosíntesis e IVA.
-// precio null = se cotiza en la valoración según el implante.
-export const ortopediaPrecios = {
+{
+  "nota": "Precio único para la web, la página de clínicas y el PDF: lista de precios de ortopedia + 15 %, redondeado al millar. Precio null = se cotiza según el implante.",
+  "incluye": "Honorarios del procedimiento, materiales de osteosíntesis e IVA del 19 %.",
+  "porCotizar": "Se cotizan según el implante disponible para el caso (clavo interlock, TTA).",
   "zonas": [
     {
-      "id": "rodilla",
-      "nombre": "Rodilla"
+      "id": "cabeza",
+      "nombre": "Cabeza y mandíbula"
     },
     {
-      "id": "cadera",
-      "nombre": "Cadera y pelvis"
-    },
-    {
-      "id": "femur",
-      "nombre": "Fémur"
-    },
-    {
-      "id": "tibia",
-      "nombre": "Tibia, tarso y pie"
+      "id": "hombro",
+      "nombre": "Hombro y escápula"
     },
     {
       "id": "humero",
@@ -27,20 +20,28 @@ export const ortopediaPrecios = {
       "nombre": "Codo"
     },
     {
-      "id": "hombro",
-      "nombre": "Hombro"
-    },
-    {
       "id": "antebrazo",
-      "nombre": "Antebrazo y carpo"
+      "nombre": "Antebrazo, carpo y mano"
     },
     {
-      "id": "cabeza",
-      "nombre": "Mandíbula"
+      "id": "cadera",
+      "nombre": "Pelvis y cadera"
+    },
+    {
+      "id": "femur",
+      "nombre": "Fémur"
+    },
+    {
+      "id": "rodilla",
+      "nombre": "Rodilla"
+    },
+    {
+      "id": "tibia",
+      "nombre": "Tibia, tarso y pie"
     },
     {
       "id": "otros",
-      "nombre": "Otros"
+      "nombre": "Amputaciones y otros"
     }
   ],
   "diagnosticos": [
@@ -51,23 +52,28 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "TPLO · Osteotomía de nivelación de la meseta tibial",
-          "precio": 5132000
+          "precio": 5132000,
+          "lista": "Ligamento cruzado – TPLO"
         },
         {
           "nombre": "TWO · Osteotomía en cuña tibial",
-          "precio": 4858000
+          "precio": 4858000,
+          "lista": "Ligamento cruzado – TWO"
         },
         {
           "nombre": "TTA · Avance de la tuberosidad tibial",
-          "precio": null
+          "precio": null,
+          "lista": "Ligamento cruzado – TTA"
         },
         {
           "nombre": "TTA Rapid",
-          "precio": null
+          "precio": null,
+          "lista": "Ligamento cruzado – TTA Rapid"
         },
         {
           "nombre": "Técnica extracapsular",
-          "precio": 1642000
+          "precio": 1642000,
+          "lista": "Ligamento cruzado – extracapsular"
         }
       ],
       "nota": "Si el menisco está lesionado, la meniscectomía se suma al procedimiento."
@@ -79,7 +85,8 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Meniscectomía",
-          "precio": 958000
+          "precio": 958000,
+          "lista": "Meniscectomía"
         }
       ]
     },
@@ -90,15 +97,18 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Transposición de la tuberosidad tibial + capsulorrafia",
-          "precio": 2983000
+          "precio": 2983000,
+          "lista": "Luxación de rótula (TTT + capsulorrafia)"
         },
         {
           "nombre": "Transposición de la tuberosidad tibial + capsulorrafia + surcoplastia",
-          "precio": 1533000
+          "precio": 1533000,
+          "lista": "Luxación de rótula (TTT + capsulorrafia + surcoplastia)"
         },
         {
           "nombre": "Reemplazo del surco troclear (PGR press fit)",
-          "precio": 4790000
+          "precio": 4790000,
+          "lista": "Reemplazo del surco troclear – PGR (press fit)"
         }
       ],
       "nota": "No todas las luxaciones de rótula necesitan cirugía; el grado se define en la valoración."
@@ -110,7 +120,8 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Reconstrucción del ligamento colateral",
-          "precio": 1505000
+          "precio": 1505000,
+          "lista": "Reconstrucción colateral de rodilla"
         }
       ]
     },
@@ -121,15 +132,18 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Reducción cerrada",
-          "precio": 821000
+          "precio": 821000,
+          "lista": "Luxación coxofemoral – reducción cerrada"
         },
         {
           "nombre": "Sutura iliotrocantérica",
-          "precio": 1847000
+          "precio": 1847000,
+          "lista": "Luxación coxofemoral – sutura iliotrocantérica"
         },
         {
           "nombre": "Toggle pin",
-          "precio": 2326000
+          "precio": 2326000,
+          "lista": "Luxación coxofemoral – toggle pin"
         }
       ]
     },
@@ -140,11 +154,13 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Artroplastia de cabeza femoral · perro grande",
-          "precio": 1368000
+          "precio": 1368000,
+          "lista": "Artroplastia de cabeza femoral – perro grande"
         },
         {
           "nombre": "Artroplastia de cabeza femoral · perro pequeño o gato",
-          "precio": 1095000
+          "precio": 1095000,
+          "lista": "Artroplastia de cabeza femoral – perro pequeño / gato"
         }
       ]
     },
@@ -155,7 +171,8 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Osteosíntesis con agujas",
-          "precio": 1847000
+          "precio": 1847000,
+          "lista": "Fractura de cabeza femoral (agujas)"
         }
       ]
     },
@@ -166,15 +183,18 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Fractura de ilion con placa",
-          "precio": 3367000
+          "precio": 3367000,
+          "lista": "Fractura de ilion con placa"
         },
         {
           "nombre": "Fractura acetabular con placa",
-          "precio": 4064000
+          "precio": 4064000,
+          "lista": "Fractura acetabular con placa"
         },
         {
           "nombre": "Luxación sacroilíaca con tornillo",
-          "precio": 1642000
+          "precio": 1642000,
+          "lista": "Luxación sacroilíaca con tornillo"
         }
       ]
     },
@@ -185,27 +205,33 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Fractura de trocánter mayor · banda de tensión",
-          "precio": 1574000
+          "precio": 1574000,
+          "lista": "Fractura de trocánter mayor (banda de tensión)"
         },
         {
           "nombre": "Fractura diafisaria con placa",
-          "precio": 4516000
+          "precio": 4516000,
+          "lista": "Fractura diafisaria de fémur con placa"
         },
         {
           "nombre": "Fractura diafisaria con clavo interlock",
-          "precio": null
+          "precio": null,
+          "lista": "Fractura diafisaria de fémur con clavo interlock"
         },
         {
           "nombre": "Fractura diafisaria con Tie-In",
-          "precio": 3257000
+          "precio": 3257000,
+          "lista": "Fractura diafisaria de fémur con Tie-In"
         },
         {
           "nombre": "Fractura distal con placa",
-          "precio": 4516000
+          "precio": 4516000,
+          "lista": "Fractura distal de fémur con placa"
         },
         {
           "nombre": "Fractura supracondílea · agujas cruzadas",
-          "precio": 2532000
+          "precio": 2532000,
+          "lista": "Fractura supracondílea de fémur (agujas cruzadas)"
         }
       ]
     },
@@ -216,23 +242,28 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Fractura de plato tibial · agujas cruzadas",
-          "precio": 1889000
+          "precio": 1889000,
+          "lista": "Fractura de plato tibial (agujas cruzadas)"
         },
         {
           "nombre": "Avulsión de la tuberosidad tibial",
-          "precio": 1943000
+          "precio": 1943000,
+          "lista": "Avulsión de tuberosidad tibial"
         },
         {
           "nombre": "Fractura diafisaria con placa",
-          "precio": 3503000
+          "precio": 3503000,
+          "lista": "Fractura diafisaria de tibia con placa"
         },
         {
           "nombre": "Fractura diafisaria con fijador externo",
-          "precio": 1984000
+          "precio": 1984000,
+          "lista": "Fractura diafisaria de tibia con fijador externo"
         },
         {
           "nombre": "Fractura distal · agujas cruzadas",
-          "precio": 2532000
+          "precio": 2532000,
+          "lista": "Fractura distal de tibia (agujas cruzadas)"
         }
       ]
     },
@@ -243,19 +274,23 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Fractura de calcáneo · banda de tensión",
-          "precio": 2463000
+          "precio": 2463000,
+          "lista": "Fractura de calcáneo (banda de tensión)"
         },
         {
           "nombre": "Rotura del tendón de Aquiles (calcáneo común)",
-          "precio": 1642000
+          "precio": 1642000,
+          "lista": "Rotura del tendón calcáneo común"
         },
         {
           "nombre": "Reconstrucción del ligamento colateral de tarso",
-          "precio": 1437000
+          "precio": 1437000,
+          "lista": "Reconstrucción colateral de tarso"
         },
         {
           "nombre": "Fractura de metatarsianos",
-          "precio": 1095000
+          "precio": 1095000,
+          "lista": "Fractura de metatarsos"
         }
       ]
     },
@@ -266,15 +301,18 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Artrodesis tarso-metatarsiana con placa",
-          "precio": 4105000
+          "precio": 4105000,
+          "lista": "Artrodesis tarso-metatarsiana con placa"
         },
         {
           "nombre": "Artrodesis pantarsal con placa",
-          "precio": 4653000
+          "precio": 4653000,
+          "lista": "Artrodesis pantarsal con placa"
         },
         {
           "nombre": "Artrodesis pantarsal con agujas cruzadas",
-          "precio": 2874000
+          "precio": 2874000,
+          "lista": "Artrodesis pantarsal con agujas cruzadas"
         }
       ]
     },
@@ -285,27 +323,33 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Fractura diafisaria con placa",
-          "precio": 4188000
+          "precio": 4188000,
+          "lista": "Fractura diafisaria de húmero con placa y tornillos"
         },
         {
           "nombre": "Fractura diafisaria con clavo interlock",
-          "precio": null
+          "precio": null,
+          "lista": "Fractura diafisaria de húmero con clavo interlock"
         },
         {
           "nombre": "Fractura diafisaria con Tie-In",
-          "precio": 3257000
+          "precio": 3257000,
+          "lista": "Fractura diafisaria de húmero con Tie-In"
         },
         {
           "nombre": "Fractura intercondílea en L · aguja + tornillo",
-          "precio": 3148000
+          "precio": 3148000,
+          "lista": "Fractura intercondilar de húmero en L (aguja + tornillo)"
         },
         {
           "nombre": "Fractura intercondílea en L · placa + tornillos",
-          "precio": 4721000
+          "precio": 4721000,
+          "lista": "Fractura intercondilar de húmero en L (placa + tornillos)"
         },
         {
           "nombre": "Fractura intercondílea en Y",
-          "precio": 5748000
+          "precio": 5748000,
+          "lista": "Fractura intercondilar de húmero en Y"
         }
       ]
     },
@@ -316,15 +360,18 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Fragmentación del proceso coronoides",
-          "precio": 1368000
+          "precio": 1368000,
+          "lista": "Fragmentación del proceso coronoides"
         },
         {
           "nombre": "No unión del proceso ancóneo",
-          "precio": 2053000
+          "precio": 2053000,
+          "lista": "No unión del proceso ancóneo"
         },
         {
           "nombre": "OCD de cóndilo humeral",
-          "precio": 3011000
+          "precio": 3011000,
+          "lista": "OCD de cóndilo humeral"
         }
       ]
     },
@@ -335,11 +382,13 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Reducción cerrada",
-          "precio": 821000
+          "precio": 821000,
+          "lista": "Luxación de codo – reducción cerrada"
         },
         {
           "nombre": "Tornillos + cerclaje",
-          "precio": 1505000
+          "precio": 1505000,
+          "lista": "Luxación de codo – tornillos + cerclaje"
         }
       ]
     },
@@ -350,11 +399,13 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Banda de tensión",
-          "precio": 2463000
+          "precio": 2463000,
+          "lista": "Fractura de olécranon – banda de tensión"
         },
         {
           "nombre": "Placa + tornillos",
-          "precio": 3284000
+          "precio": 3284000,
+          "lista": "Fractura de olécranon – placa + tornillos"
         }
       ]
     },
@@ -365,7 +416,8 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Tratamiento quirúrgico",
-          "precio": 1368000
+          "precio": 1368000,
+          "lista": "Higroma de codo (quirúrgico)"
         }
       ]
     },
@@ -376,27 +428,33 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "OCD de cabeza humeral",
-          "precio": 3011000
+          "precio": 3011000,
+          "lista": "OCD de cabeza humeral"
         },
         {
           "nombre": "Tenotomía del bíceps braquial",
-          "precio": 3011000
+          "precio": 3011000,
+          "lista": "Tenotomía del bíceps braquial"
         },
         {
           "nombre": "Tenodesis del bíceps braquial",
-          "precio": 3011000
+          "precio": 3011000,
+          "lista": "Tenodesis del bíceps braquial"
         },
         {
           "nombre": "Tenodesis bicipital · tornillo + arandela",
-          "precio": 3079000
+          "precio": 3079000,
+          "lista": "Tenodesis bicipital (tornillo + arandela)"
         },
         {
           "nombre": "Contractura del supra/infraespinoso",
-          "precio": 2326000
+          "precio": 2326000,
+          "lista": "Contractura del supra/infraespinoso"
         },
         {
           "nombre": "Infiltración articular",
-          "precio": 411000
+          "precio": 411000,
+          "lista": "Infiltración articular"
         }
       ]
     },
@@ -407,11 +465,13 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Con cerclajes",
-          "precio": 3011000
+          "precio": 3011000,
+          "lista": "Fractura de escápula con cerclajes"
         },
         {
           "nombre": "Con placa + tornillos",
-          "precio": 3996000
+          "precio": 3996000,
+          "lista": "Fractura de escápula con placa y tornillos"
         }
       ]
     },
@@ -422,19 +482,23 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Fractura de radio con placa",
-          "precio": 3832000
+          "precio": 3832000,
+          "lista": "Fractura de radio con placa y tornillos"
         },
         {
           "nombre": "Fractura de radio con fijador externo",
-          "precio": 2395000
+          "precio": 2395000,
+          "lista": "Fractura de radio con fijador externo"
         },
         {
           "nombre": "Fractura distal de radio · placa en T",
-          "precio": 3627000
+          "precio": 3627000,
+          "lista": "Fractura de radio distal (placa en T)"
         },
         {
           "nombre": "Fractura de metacarpianos",
-          "precio": 1095000
+          "precio": 1095000,
+          "lista": "Fractura de metacarpos"
         }
       ]
     },
@@ -445,7 +509,8 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Osteotomía / ostectomía de cúbito",
-          "precio": 1642000
+          "precio": 1642000,
+          "lista": "Osteotomía / ostectomía de cúbito"
         }
       ]
     },
@@ -456,23 +521,28 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Reconstrucción del ligamento colateral de carpo",
-          "precio": 1711000
+          "precio": 1711000,
+          "lista": "Reconstrucción colateral de carpo"
         },
         {
           "nombre": "Tenotomía del abductor largo del pulgar",
-          "precio": 1505000
+          "precio": 1505000,
+          "lista": "Tenotomía del abductor largo del pulgar"
         },
         {
           "nombre": "Artrodesis pancarpal con placa",
-          "precio": 4653000
+          "precio": 4653000,
+          "lista": "Artrodesis pancarpal con placa"
         },
         {
           "nombre": "Artrodesis pancarpal con agujas cruzadas",
-          "precio": 2874000
+          "precio": 2874000,
+          "lista": "Artrodesis pancarpal con agujas cruzadas"
         },
         {
           "nombre": "Infiltración de carpo",
-          "precio": 411000
+          "precio": 411000,
+          "lista": "Infiltración de carpo"
         }
       ]
     },
@@ -483,15 +553,18 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Con cerclajes",
-          "precio": 684000
+          "precio": 684000,
+          "lista": "Fractura de mandíbula con cerclajes"
         },
         {
           "nombre": "Fractura de sínfisis mandibular",
-          "precio": 684000
+          "precio": 684000,
+          "lista": "Fractura de sínfisis mandibular"
         },
         {
           "nombre": "Con placa + tornillos",
-          "precio": 3148000
+          "precio": 3148000,
+          "lista": "Fractura de mandíbula con placa y tornillos"
         }
       ]
     },
@@ -502,7 +575,8 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Mandibulectomía",
-          "precio": 2326000
+          "precio": 2326000,
+          "lista": "Mandibulectomía"
         }
       ]
     },
@@ -513,15 +587,18 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Amputación de miembro · perro",
-          "precio": 1847000
+          "precio": 1847000,
+          "lista": "Amputación de miembro – perro"
         },
         {
           "nombre": "Amputación de miembro · gato",
-          "precio": 1505000
+          "precio": 1505000,
+          "lista": "Amputación de miembro – gato"
         },
         {
           "nombre": "Amputación de falange",
-          "precio": 890000
+          "precio": 890000,
+          "lista": "Amputación de falange"
         }
       ]
     },
@@ -532,15 +609,18 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Agujas",
-          "precio": 684000
+          "precio": 684000,
+          "lista": "Retiro de implantes – agujas"
         },
         {
           "nombre": "Fijador externo",
-          "precio": 684000
+          "precio": 684000,
+          "lista": "Retiro de implantes – fijador externo"
         },
         {
           "nombre": "Placa",
-          "precio": 1095000
+          "precio": 1095000,
+          "lista": "Retiro de implantes – placa"
         }
       ]
     },
@@ -551,11 +631,13 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Tenorrafia",
-          "precio": 1095000
+          "precio": 1095000,
+          "lista": "Tenorrafia"
         },
         {
           "nombre": "Tenorrafia + fijador externo",
-          "precio": 1300000
+          "precio": 1300000,
+          "lista": "Tenorrafia + fijador externo"
         }
       ]
     },
@@ -566,9 +648,10 @@ export const ortopediaPrecios = {
       "tecnicas": [
         {
           "nombre": "Biopsia ósea",
-          "precio": 1026000
+          "precio": 1026000,
+          "lista": "Biopsia de hueso"
         }
       ]
     }
   ]
-};
+}

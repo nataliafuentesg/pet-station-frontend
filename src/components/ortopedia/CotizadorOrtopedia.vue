@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
-import { ortopediaPrecios } from './ortopediaPrecios';
+import ortopediaPrecios from './ortopediaPrecios.json';
 import { useWaTracking } from '@/composables/useWaTracking';
 
 const props = defineProps({
@@ -9,7 +9,10 @@ const props = defineProps({
 const emit = defineEmits(['agendar']);
 
 const { trackWaClick } = useWaTracking();
-const { zonas, diagnosticos } = ortopediaPrecios;
+const { diagnosticos } = ortopediaPrecios;
+// El público llega más por rodilla y cadera; la lista en PDF va por orden anatómico
+const ORDEN_ZONAS = ['rodilla', 'cadera', 'femur', 'tibia', 'humero', 'codo', 'hombro', 'antebrazo', 'cabeza', 'otros'];
+const zonas = ORDEN_ZONAS.map((id) => ortopediaPrecios.zonas.find((z) => z.id === id));
 
 const zona = ref('rodilla');
 const busqueda = ref('');

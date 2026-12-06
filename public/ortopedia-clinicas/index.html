@@ -159,7 +159,9 @@ h2{font-size:clamp(32px,4.6vw,56px)}
 .panel h3{font-size:30px;margin:8px 0 8px}
 .panel p{margin:0 0 18px;color:var(--gris);font-size:16px}
 .panel ul{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}
-.panel li{padding:11px 0;border-bottom:1px solid var(--linea);font-size:16px}
+.panel li{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--linea);font-size:16px}
+.panel li b{flex:none;color:var(--azul);white-space:nowrap}
+.panel li b.cot{font-weight:600;color:var(--gris-2);font-size:14px}
 .panel li:last-child{border-bottom:0}
 .panel .vacio{color:var(--gris);font-size:16px}
 .panel .vacio b{color:var(--azul)}
@@ -174,7 +176,18 @@ h2{font-size:clamp(32px,4.6vw,56px)}
 .filtros{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 8px}
 .cuenta{color:var(--gris);font-size:15px;margin:12px 0}
 .lista{display:grid;grid-template-columns:1fr 1fr;column-gap:56px}
-.lista div{padding:13px 0;border-bottom:1px solid var(--linea)}
+.cat-lead{margin-bottom:4px}
+.lista .vacio-cat{padding:13px 0;border-bottom:1px solid var(--linea)}
+.lista .item{border-bottom:1px solid var(--linea);transition:background .2s}
+.lista .fila{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:13px 0;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.lista .fila:hover span span{color:var(--azul)}
+.lista .fila b{flex:none;font-size:16px;font-weight:800;color:var(--azul);white-space:nowrap}
+.lista .fila b.cot{font-size:14px;font-weight:600;color:var(--gris-2)}
+.lista .item.on{background:#fff;border-radius:16px;border-bottom-color:transparent;box-shadow:var(--sombra);margin:6px -16px;padding:0 16px}
+.lista .item.on .fila span span{font-weight:700;color:var(--azul)}
+.det-cot{padding:0 0 18px}
+.det-cot p{margin:0 0 14px;color:var(--gris);font-size:15px}
+.det-cot .btn{height:48px;font-size:15px;padding:0 22px}
 .lista span{display:block;font-size:16px}
 .lista small{display:block;font-size:13px;color:var(--gris-2);margin-top:2px}
 .lista mark{background:#FFE3E1;color:inherit;border-radius:3px;padding:0 2px}
@@ -220,6 +233,8 @@ h2{font-size:clamp(32px,4.6vw,56px)}
 .caja .kicker{color:var(--rosa)}
 .caja p{font-size:24px;font-weight:700;line-height:1.25;margin:0 0 28px}
 .caja .btn{width:100%}
+.caja .btn + .btn{margin-top:12px}
+.caja .btn-borde{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}.caja .btn-borde:hover{border-color:#fff;color:#fff}
 @media (max-width:900px){.precios{grid-template-columns:1fr;gap:32px}.caja{padding:28px}}
 .fin{background:var(--azul);color:#fff;position:relative;overflow:hidden;padding:88px 0 120px}
 .fin h2{color:#fff;font-size:clamp(40px,6vw,84px)}
@@ -260,7 +275,7 @@ h2{font-size:clamp(32px,4.6vw,56px)}
     <nav>
       <a href="#especialista">Especialista</a>
       <a href="#mapa">Mapa anatómico</a>
-      <a href="#catalogo">Procedimientos</a>
+      <a href="#catalogo">Cotizador</a>
       <a href="#casos">Casos</a>
       <a href="#proceso">Cómo derivar</a>
     </nav>
@@ -281,20 +296,34 @@ h2{font-size:clamp(32px,4.6vw,56px)}
   <div class="wrap">
     <div>
       <p class="kicker rv">Traumatología y ortopedia · Para clínicas veterinarias</p>
-      <h1 class="rv">Su aliado quirúrgico en ortopedia veterinaria</h1>
-      <p class="lead rv">Cirugía ortopédica con el <b>Dr. Pedro Fontecha Umaña</b>, especialista con más de 20 años de experiencia internacional. Usted deriva el caso; el paciente vuelve a su clínica.</p>
+      <h1 class="rv">Usted deriva la cirugía. El paciente vuelve a su clínica.</h1>
+      <p class="lead rv">Cirugía ortopédica con el <b>Dr. Pedro Fontecha Umaña</b>, especialista con más de 20 años de experiencia internacional. Nosotros operamos; los controles y el seguimiento siguen con usted.</p>
       <div class="acciones rv">
         <a class="btn btn-rojo" data-wa href="#"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg>Derivar un caso</a>
-        <a class="btn btn-borde" href="#mapa">Ver procedimientos</a>
+        <a class="btn btn-borde" href="#catalogo">Cotizar una cirugía</a>
       </div>
       <div class="datos rv">
         <div><b>+20</b>años de experiencia</div>
-        <div><b>86</b>procedimientos</div>
-        <div><b>8</b>regiones anatómicas</div>
+        <div><b id="nProc">82</b>procedimientos con precio</div>
+        <div><b>Usted</b>hace los controles</div>
       </div>
     </div>
     <div class="hero-img rv">
       <img src="img/portada.webp" alt="Ilustración de un perro con lesión de rodilla junto a un perro caminando sano" width="1800" height="1005" fetchpriority="high">
+    </div>
+  </div>
+</section>
+
+<section class="gris" id="retorno">
+  <div class="wrap">
+    <p class="kicker rv">Su paciente sigue siendo suyo</p>
+    <h2 class="rv">Nosotros operamos. El paciente vuelve a usted.</h2>
+    <p class="lead rv">Derivar no es perder al paciente. El Dr. Fontecha hace la cirugía y usted sigue siendo su veterinario de cabecera, con toda la información del caso.</p>
+    <div class="cards4">
+      <div class="card rv"><div class="n">01</div><h3>El paciente vuelve a su clínica</h3><p>Después de la cirugía, los controles y el seguimiento regresan a usted.</p></div>
+      <div class="card rv"><div class="n">02</div><h3>Usted sigue al tanto</h3><p>Le informamos el resultado y recibe el informe quirúrgico: técnica, implantes, radiografías y plan de recuperación.</p></div>
+      <div class="card rv"><div class="n">03</div><h3>Precio claro desde el inicio</h3><p>Cotice aquí mismo y reciba el presupuesto antes de programar. Honorarios, materiales de osteosíntesis e IVA incluidos.</p></div>
+      <div class="card rv"><div class="n">04</div><h3>Técnicas actuales</h3><p>TPLO, TTA, placas, clavos interlock y fijación externa.</p></div>
     </div>
   </div>
 </section>
@@ -353,19 +382,6 @@ h2{font-size:clamp(32px,4.6vw,56px)}
   </div>
 </section>
 
-<section class="gris">
-  <div class="wrap">
-    <p class="kicker rv">Por qué derivar con nosotros</p>
-    <h2 class="rv">Usted resuelve el caso. Su paciente sigue siendo suyo.</h2>
-    <div class="cards4">
-      <div class="card rv"><div class="n">01</div><h3>El paciente vuelve a su clínica</h3><p>Tras la cirugía, los controles y el seguimiento regresan a usted.</p></div>
-      <div class="card rv"><div class="n">02</div><h3>Informe quirúrgico completo</h3><p>Recibe técnica, implantes, radiografías y plan de recuperación.</p></div>
-      <div class="card rv"><div class="n">03</div><h3>Respuesta ágil</h3><p>Valoración del caso y presupuesto claro antes de programar.</p></div>
-      <div class="card rv"><div class="n">04</div><h3>Técnicas actuales</h3><p>TPLO, TTA, placas, clavos interlock y fijación externa.</p></div>
-    </div>
-  </div>
-</section>
-
 <section id="mapa">
   <div class="wrap">
     <p class="kicker rv">Mapa anatómico</p>
@@ -390,14 +406,15 @@ h2{font-size:clamp(32px,4.6vw,56px)}
   <div class="wrap">
     <div class="cat-top">
       <div>
-        <p class="kicker rv">Catálogo completo</p>
-        <h2 class="rv">Busque un procedimiento</h2>
+        <p class="kicker rv">Cotizador</p>
+        <h2 class="rv">Cotice la cirugía antes de derivar</h2>
       </div>
       <label class="buscar rv">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Ej.: TPLO, fémur, placa…" autocomplete="off" aria-label="Buscar procedimiento">
       </label>
     </div>
+    <p class="lead rv cat-lead">Busque el procedimiento y tóquelo para ver el valor. Precios en pesos con honorarios, materiales de osteosíntesis e IVA incluidos.</p>
     <div class="filtros" id="filtros"></div>
     <div class="cuenta" id="cuenta"></div>
     <div class="lista" id="lista"></div>
@@ -463,7 +480,7 @@ h2{font-size:clamp(32px,4.6vw,56px)}
       <div class="paso rv"><div class="c">1</div><h3>Contacto</h3><p>Envíe historia clínica y radiografías por WhatsApp o correo.</p></div>
       <div class="paso rv"><div class="c">2</div><h3>Valoración</h3><p>Revisamos el caso, proponemos la técnica y enviamos presupuesto.</p></div>
       <div class="paso rv"><div class="c">3</div><h3>Cirugía</h3><p>Programamos la intervención y le informamos del resultado.</p></div>
-      <div class="paso rv"><div class="c">4</div><h3>Retorno</h3><p>El paciente vuelve a su clínica con informe y plan de controles.</p></div>
+      <div class="paso rv"><div class="c">4</div><h3>Retorno</h3><p>El paciente vuelve a su clínica con el informe quirúrgico y el plan de controles. Usted sigue con el caso.</p></div>
     </div>
   </div>
 </section>
@@ -471,14 +488,15 @@ h2{font-size:clamp(32px,4.6vw,56px)}
 <section class="gris">
   <div class="wrap precios">
     <div>
-      <p class="kicker rv">Condiciones comerciales</p>
-      <h2 class="rv">Tarifas exclusivas para clínicas derivadoras</h2>
-      <p class="lead rv">El material quirúrgico y los honorarios se presupuestan por separado. Solicite nuestra lista de precios para clínicas.</p>
+      <p class="kicker rv">Precios claros</p>
+      <h2 class="rv">Un solo precio, sin sorpresas</h2>
+      <p class="lead rv">Son los mismos valores que publicamos en petstationvet.com e incluyen honorarios, materiales de osteosíntesis e IVA. Así, lo que usted le explica al tutor coincide con lo que le cotizamos. Los procedimientos “por cotizar” dependen del implante disponible para el caso.</p>
     </div>
     <div class="caja rv">
-      <p class="kicker">Lista de precios para clínicas</p>
-      <p>Escríbanos y se la enviamos por WhatsApp</p>
-      <a class="btn btn-rojo" data-wa="lista" href="#">Solicitar lista de precios</a>
+      <p class="kicker">Lista de precios</p>
+      <p>Téngala a mano en consulta</p>
+      <a class="btn btn-rojo" href="lista-precios-ortopedia.pdf" download>Descargar lista (PDF)</a>
+      <a class="btn btn-borde" data-wa href="#">Cotizar un caso por WhatsApp</a>
     </div>
   </div>
 </section>
@@ -488,10 +506,11 @@ h2{font-size:clamp(32px,4.6vw,56px)}
   <div class="wrap" style="position:relative">
     <div class="logo rv"><img src="img/logo.webp" alt="Pet Station"></div>
     <h2 class="rv">Derive su próximo caso</h2>
+    <p class="lead rv" style="color:#C9D1F2;margin-bottom:8px">Nosotros operamos. El paciente vuelve a usted.</p>
     <div class="fin-datos rv">
       <div><span>WhatsApp</span><a data-wa href="#" id="telTxt">+57 320 822 1778</a></div>
       <div><span>Web</span><a href="https://petstationvet.com">petstationvet.com</a></div>
-      <div><span>Dirección</span><div>Chía, Cundinamarca</div></div>
+      <div><span>Dirección</span><div>Vía Guaymaral, 2 km antes de la Variante Chía–Cota, Chía</div></div>
     </div>
   </div>
 </section>
@@ -509,8 +528,7 @@ h2{font-size:clamp(32px,4.6vw,56px)}
   // ── Contacto ──────────────────────────────────────────────
   var TEL = '573208221778';
   var MSG = {
-    caso: 'Hola, soy de una clínica veterinaria y quiero derivar un caso de ortopedia con el Dr. Fontecha.',
-    lista: 'Hola, quisiera recibir la lista de precios de ortopedia para clínicas.'
+    caso: 'Hola, soy de una clínica veterinaria y quiero derivar un caso de ortopedia con el Dr. Fontecha.'
   };
   document.querySelectorAll('[data-wa]').forEach(function(a){
     var m = MSG[a.getAttribute('data-wa')] || MSG.caso;
@@ -519,21 +537,16 @@ h2{font-size:clamp(32px,4.6vw,56px)}
   });
   document.getElementById('llamar').href = 'tel:+' + TEL;
 
-  // ── Datos ─────────────────────────────────────────────────
+  // ── Datos: mismos precios que el cotizador de la web (precios.json se genera en el build) ──
   var REGIONS = {
-    gen:'Consulta y generales', cab:'Cabeza · Mandíbula', hom:'Hombro y escápula', cod:'Húmero y codo',
-    car:'Radio, cúbito y carpo', pel:'Pelvis y cadera', rod:'Fémur y rodilla', tar:'Tibia y tarso'
+    cab:'Cabeza · Mandíbula', hom:'Hombro y escápula', cod:'Húmero y codo', car:'Radio, cúbito y carpo',
+    pel:'Pelvis y cadera', rod:'Fémur y rodilla', tar:'Tibia y tarso', gen:'Amputaciones y otros'
   };
-  var ITEMS = [
-    ['gen','Primera consulta'],['gen','Revisión'],['gen','Biopsia ósea'],['gen','Tenorrafia'],['gen','Tenorrafia + fijador externo'],['gen','Retirada de implantes (agujas)'],['gen','Retirada de implantes (fijador externo)'],['gen','Retirada de implantes (placa)'],
-    ['cab','Fractura de mandíbula (cerclajes)'],['cab','Fractura de mandíbula (placa + tornillos)'],['cab','Fractura de sínfisis mandibular'],['cab','Mandibulectomía'],
-    ['hom','OCD de cabeza humeral'],['hom','Tenotomía del tendón del bíceps braquial'],['hom','Tenodesis del tendón del bíceps braquial'],['hom','Tenodesis bicipital (tornillo + arandela)'],['hom','Infiltración articular'],['hom','Fractura de escápula (cerclajes)'],['hom','Fractura de escápula (placa + tornillos)'],['hom','Contractura del músculo supra/infraespinoso'],
-    ['cod','Fractura diafisaria de húmero (placa + tornillos)'],['cod','Fractura diafisaria de húmero (clavo interlock)'],['cod','Fractura diafisaria de húmero (Tie-In)'],['cod','Fractura intercondílea de húmero en L (aguja + tornillo)'],['cod','Fractura intercondílea de húmero en L (placa + tornillos)'],['cod','Fractura intercondílea de húmero en Y'],['cod','Luxación de codo (reducción cerrada)'],['cod','Luxación de codo (tornillos + cerclaje)'],['cod','Higroma de codo (tratamiento quirúrgico)'],['cod','No unión del proceso ancóneo'],['cod','Fragmentación del proceso coronoides'],['cod','OCD de cóndilo humeral'],['cod','Fractura de olécranon (banda de tensión)'],['cod','Fractura de olécranon (placa + tornillos)'],
-    ['car','Fractura diafisaria de radio (placa + tornillos)'],['car','Fractura diafisaria de radio (fijador externo)'],['car','Fractura distal de radio (placa en T)'],['car','Osteotomía / ostectomía de cúbito'],['car','Infiltración de la articulación del carpo'],['car','Tenotomía del tendón abductor pollicis longus'],['car','Reconstrucción de colateral de carpo (tornillos + nylon)'],['car','Artrodesis pancarpal (placa)'],['car','Artrodesis pancarpal (agujas cruzadas)'],['car','Fractura de metacarpianos (agujas intramedulares)'],['car','Amputación de falange (anterior)'],['car','Amputación de extremidad anterior (perro)'],['car','Amputación de extremidad anterior (gato)'],
-    ['pel','Luxación sacroilíaca'],['pel','Fractura de ilion'],['pel','Fractura acetabular (placa)'],['pel','Luxación coxofemoral (reducción cerrada)'],['pel','Luxación coxofemoral (sutura iliotrocantérica)'],['pel','Luxación coxofemoral (toggle pin)'],['pel','Artroplastia (perro grande)'],['pel','Artroplastia (perro pequeño / gato)'],['pel','Fractura de cabeza femoral (agujas)'],
-    ['rod','Fractura de trocánter mayor (banda de tensión)'],['rod','Fractura diafisaria de fémur (placa)'],['rod','Fractura diafisaria de fémur (clavo interlock)'],['rod','Fractura diafisaria de fémur (Tie-In)'],['rod','Fractura distal de fémur (placa golf)'],['rod','Fractura supracondílea de fémur (agujas cruzadas)'],['rod','Luxación de rótula (TTT + capsulorrafia)'],['rod','Luxación de rótula (TTT + capsulorrafia + surcoplastia)'],['rod','PGR (press fit)'],['rod','Rotura de ligamento cruzado (TWO)'],['rod','Rotura de ligamento cruzado (TPLO)'],['rod','Rotura de ligamento cruzado craneal (extracapsular)'],['rod','Rotura de ligamento cruzado craneal (TTA)'],['rod','TTA Rapid'],['rod','Meniscectomía'],['rod','Reconstrucción de colateral de rodilla (tornillo + nylon)'],
-    ['tar','Fractura de meseta tibial (agujas cruzadas)'],['tar','Avulsión de tuberosidad tibial (banda de tensión)'],['tar','Fractura diafisaria de tibia (placa)'],['tar','Fractura diafisaria de tibia (fijador externo)'],['tar','Fractura distal de tibia (agujas cruzadas)'],['tar','Fractura de calcáneo (banda de tensión)'],['tar','Reconstrucción de colateral de tarso (3 tornillos + fijador externo)'],['tar','Artrodesis tarsometatarsiana (placa)'],['tar','Artrodesis pantarsal (placa)'],['tar','Artrodesis pantarsal (agujas cruzadas)'],['tar','Fractura de metatarsianos (agujas intramedulares)'],['tar','Amputación de falange (posterior)'],['tar','Amputación de extremidad posterior (perro)'],['tar','Amputación de extremidad posterior (gato)']
-  ].map(function(a){ return { r:a[0], name:a[1], region:REGIONS[a[0]] }; });
+  // Zona de la lista de precios → región del mapa
+  var REGION_DE = { cabeza:'cab', hombro:'hom', humero:'cod', codo:'cod', antebrazo:'car', cadera:'pel', femur:'rod', rodilla:'rod', tibia:'tar', otros:'gen' };
+  var ITEMS = [], errorPrecios = false;
+  var pesos = function(n){ return n == null ? 'Por cotizar' : '$' + n.toLocaleString('es-CO'); };
+  var precioHtml = function(i){ return '<b' + (i.precio == null ? ' class="cot"' : '') + '>' + pesos(i.precio) + '</b>'; };
 
   // Zonas del esqueleto: posición del punto (% del ancho y alto) e imágenes de detalle
   var ZONES = [
@@ -582,14 +595,15 @@ h2{font-size:clamp(32px,4.6vw,56px)}
 
   function pintarPanel(){
     if (!actual) {
-      panel.innerHTML = '<p class="reg">7 regiones · 78 procedimientos</p><h3>Elija una zona del esqueleto</h3>' +
+      var enMapa = ITEMS.filter(function(i){ return i.r !== 'gen'; }).length;
+      panel.innerHTML = '<p class="reg">7 regiones' + (enMapa ? ' · ' + enMapa + ' procedimientos' : '') + '</p><h3>Elija una zona del esqueleto</h3>' +
         '<p>Toque un número sobre el esqueleto o una región de la lista para acercarse y ver los procedimientos que realizamos en esa parte del cuerpo.</p>' +
-        '<p class="vacio">¿No encuentra lo que busca? Use el <b><a href="#catalogo">catálogo completo</a></b>.</p>';
+        '<p class="vacio">¿Quiere el valor de un procedimiento? Use el <b><a href="#catalogo">cotizador</a></b>.</p>';
       return;
     }
     var z = zona(actual), its = ITEMS.filter(function(i){ return i.r === actual; });
     panel.innerHTML = '<p class="reg">Zona ' + z.n + ' · ' + its.length + ' procedimientos</p><h3>' + REGIONS[actual] + '</h3><p>' + z.txt + '</p>' +
-      '<ul>' + its.map(function(i){ return '<li>' + esc(i.name) + '</li>'; }).join('') + '</ul>';
+      '<ul>' + its.map(function(i){ return '<li><span>' + esc(i.name) + '</span>' + precioHtml(i) + '</li>'; }).join('') + '</ul>';
   }
 
   function mostrarVista(i, cambio){
@@ -648,16 +662,57 @@ h2{font-size:clamp(32px,4.6vw,56px)}
     if (i < 0) return esc(txt);
     return esc(txt.slice(0,i)) + '<mark>' + esc(txt.slice(i, i + t.length)) + '</mark>' + esc(txt.slice(i + t.length));
   }
-  function pintarLista(){
-    var t = norm(q.value.trim());
-    var r = ITEMS.filter(function(i){ return (reg === 'all' || i.r === reg) && (!t || norm(i.name + ' ' + i.region).indexOf(t) >= 0); });
-    filtros.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.k === reg); });
-    cuenta.textContent = r.length === 1 ? '1 procedimiento' : r.length + ' procedimientos';
-    lista.innerHTML = r.length ? r.map(function(i){ return '<div><span>' + resaltar(i.name, t) + '</span><small>' + i.region + '</small></div>'; }).join('')
-      : '<div><span>No encontramos ese procedimiento.</span><small>Escríbanos por WhatsApp y le confirmamos si lo realizamos.</small></div>';
+  var sel = null;
+  function waCaso(i){
+    var m = MSG.caso + '\n\nProcedimiento: ' + i.name +
+      '\nValor en la lista: ' + (i.precio == null ? 'por cotizar según el implante' : pesos(i.precio)) +
+      '\n\nEl paciente vuelve a nuestra clínica para los controles.';
+    return 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(m);
   }
+  function pintarLista(){
+    var t = norm(q.value.trim()), partes = t ? t.split(/\s+/) : [];
+    filtros.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.k === reg); });
+    if (!ITEMS.length) {
+      cuenta.textContent = '';
+      lista.innerHTML = '<div class="vacio-cat"><span>' + (errorPrecios ? 'No pudimos cargar los precios.' : 'Cargando precios…') +
+        '</span><small>Escríbanos por WhatsApp y le cotizamos el caso.</small></div>';
+      return;
+    }
+    var r = ITEMS.filter(function(i){
+      if (reg !== 'all' && i.r !== reg) return false;
+      var texto = norm(i.name + ' ' + i.region + ' ' + i.diag + ' ' + i.claves);
+      return partes.every(function(p){ return texto.indexOf(p) >= 0; });
+    });
+    cuenta.textContent = r.length === 1 ? '1 procedimiento' : r.length + ' procedimientos';
+    lista.innerHTML = r.length ? r.map(function(i){
+      var on = i === sel;
+      return '<div class="item' + (on ? ' on' : '') + '"><button type="button" class="fila" aria-expanded="' + on + '" data-i="' + ITEMS.indexOf(i) + '">' +
+        '<span><span>' + resaltar(i.name, t) + '</span><small>' + esc(i.region) + '</small></span>' + precioHtml(i) + '</button>' +
+        (on ? '<div class="det-cot"><p>' + (i.precio == null ? 'Se cotiza según el implante disponible para el caso.' : 'Incluye honorarios, materiales de osteosíntesis e IVA.') +
+          ' Después de la cirugía, el paciente vuelve a su clínica para los controles.</p>' +
+          '<a class="btn btn-rojo" target="_blank" rel="noopener" href="' + waCaso(i) + '">Derivar este caso por WhatsApp</a></div>' : '') +
+        '</div>';
+    }).join('') : '<div class="vacio-cat"><span>No encontramos ese procedimiento.</span><small>Escríbanos por WhatsApp y le confirmamos si lo realizamos.</small></div>';
+  }
+  lista.addEventListener('click', function(e){
+    var b = e.target.closest('.fila'); if (!b) return;
+    var i = ITEMS[+b.dataset.i]; sel = sel === i ? null : i; pintarLista();
+  });
   q.addEventListener('input', pintarLista);
   pintarLista();
+
+  fetch('precios.json').then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(p){
+    var orden = p.zonas.map(function(z){ return z.id; });
+    p.diagnosticos.forEach(function(d){
+      d.tecnicas.forEach(function(tc){
+        var k = REGION_DE[d.zona];
+        ITEMS.push({ r:k, name:tc.lista, region:REGIONS[k], diag:d.nombre, claves:d.claves, precio:tc.precio, z:orden.indexOf(d.zona) });
+      });
+    });
+    ITEMS.sort(function(a, b){ return a.z - b.z; });
+    document.getElementById('nProc').textContent = ITEMS.length;
+    pintarPanel(); pintarLista();
+  }).catch(function(){ errorPrecios = true; pintarLista(); });
 
   // ── Radiografías en grande ────────────────────────────────
   var lupa = document.getElementById('lupa'), lupaImg = lupa.querySelector('img');
