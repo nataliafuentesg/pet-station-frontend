@@ -304,7 +304,7 @@ h2{font-size:clamp(32px,4.6vw,56px)}
       </div>
       <div class="datos rv">
         <div><b>+20</b>años de experiencia</div>
-        <div><b id="nProc">82</b>procedimientos con precio</div>
+        <div><b id="nProc">82</b>procedimientos</div>
         <div><b>Usted</b>sigue con el paciente</div>
       </div>
     </div>
@@ -322,7 +322,7 @@ h2{font-size:clamp(32px,4.6vw,56px)}
     <div class="cards4">
       <div class="card rv"><div class="n">01</div><h3>El paciente vuelve a su clínica</h3><p>Después de la cirugía, el paciente regresa a usted. Los controles se acuerdan con usted según el caso.</p></div>
       <div class="card rv"><div class="n">02</div><h3>Usted sigue al tanto</h3><p>Recibe el informe quirúrgico: técnica, implantes, radiografías y plan de recuperación.</p></div>
-      <div class="card rv"><div class="n">03</div><h3>Precio claro desde el inicio</h3><p>Cotice aquí mismo y reciba el presupuesto antes de programar la cirugía.</p></div>
+      <div class="card rv"><div class="n">03</div><h3>Respuesta ágil</h3><p>Valoración del caso y presupuesto claro antes de programar.</p></div>
       <div class="card rv"><div class="n">04</div><h3>Técnicas actuales</h3><p>TPLO, TTA, placas, clavos interlock y fijación externa.</p></div>
     </div>
   </div>
@@ -407,14 +407,14 @@ h2{font-size:clamp(32px,4.6vw,56px)}
     <div class="cat-top">
       <div>
         <p class="kicker rv">Cotizador</p>
-        <h2 class="rv">Cotice la cirugía antes de derivar</h2>
+        <h2 class="rv">Busque un procedimiento y cotícelo</h2>
       </div>
       <label class="buscar rv">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Ej.: TPLO, fémur, placa…" autocomplete="off" aria-label="Buscar procedimiento">
       </label>
     </div>
-    <p class="lead rv cat-lead">Busque el procedimiento y tóquelo para ver el valor en pesos colombianos.</p>
+    <p class="lead rv cat-lead">Busque el procedimiento, tóquelo y pídanos la cotización por WhatsApp.</p>
     <div class="filtros" id="filtros"></div>
     <div class="cuenta" id="cuenta"></div>
     <div class="lista" id="lista"></div>
@@ -488,15 +488,14 @@ h2{font-size:clamp(32px,4.6vw,56px)}
 <section class="gris">
   <div class="wrap precios">
     <div>
-      <p class="kicker rv">Precios claros</p>
-      <h2 class="rv">Un solo precio, sin sorpresas</h2>
-      <p class="lead rv">Son los mismos valores que publicamos en petstationvet.com. Así, lo que usted le explica al tutor coincide con lo que le cotizamos. Los procedimientos “por cotizar” dependen del implante disponible para el caso.</p>
+      <p class="kicker rv">Cotizaciones</p>
+      <h2 class="rv">Cotización por caso</h2>
+      <p class="lead rv">Escríbanos con el procedimiento o el diagnóstico y le enviamos la cotización por WhatsApp.</p>
     </div>
     <div class="caja rv">
-      <p class="kicker">Lista de precios</p>
-      <p>Téngala a mano en consulta</p>
-      <a class="btn btn-rojo" href="lista-precios-ortopedia.pdf" download>Descargar lista (PDF)</a>
-      <a class="btn btn-borde" data-wa href="#">Cotizar un caso por WhatsApp</a>
+      <p class="kicker">Cotizar un caso</p>
+      <p>Le respondemos por WhatsApp</p>
+      <a class="btn btn-rojo" data-wa href="#">Cotizar por WhatsApp</a>
     </div>
   </div>
 </section>
@@ -545,8 +544,8 @@ h2{font-size:clamp(32px,4.6vw,56px)}
   // Zona de la lista de precios → región del mapa
   var REGION_DE = { cabeza:'cab', hombro:'hom', humero:'cod', codo:'cod', antebrazo:'car', cadera:'pel', femur:'rod', rodilla:'rod', tibia:'tar', otros:'gen' };
   var ITEMS = [], errorPrecios = false;
-  var pesos = function(n){ return n == null ? 'Por cotizar' : '$' + n.toLocaleString('es-CO'); };
-  var precioHtml = function(i){ return '<b' + (i.precio == null ? ' class="cot"' : '') + '>' + pesos(i.precio) + '</b>'; };
+  var pesos = function(n){ return '$' + n.toLocaleString('es-CO'); };
+  var precioHtml = function(i){ return i.precio == null ? '' : '<b>' + pesos(i.precio) + '</b>'; };
 
   // Zonas del esqueleto: posición del punto (% del ancho y alto) e imágenes de detalle
   var ZONES = [
@@ -598,7 +597,7 @@ h2{font-size:clamp(32px,4.6vw,56px)}
       var enMapa = ITEMS.filter(function(i){ return i.r !== 'gen'; }).length;
       panel.innerHTML = '<p class="reg">7 regiones' + (enMapa ? ' · ' + enMapa + ' procedimientos' : '') + '</p><h3>Elija una zona del esqueleto</h3>' +
         '<p>Toque un número sobre el esqueleto o una región de la lista para acercarse y ver los procedimientos que realizamos en esa parte del cuerpo.</p>' +
-        '<p class="vacio">¿Quiere el valor de un procedimiento? Use el <b><a href="#catalogo">cotizador</a></b>.</p>';
+        '<p class="vacio">¿Quiere cotizar un procedimiento? Use el <b><a href="#catalogo">cotizador</a></b>.</p>';
       return;
     }
     var z = zona(actual), its = ITEMS.filter(function(i){ return i.r === actual; });
@@ -665,7 +664,7 @@ h2{font-size:clamp(32px,4.6vw,56px)}
   var sel = null;
   function waCaso(i){
     var m = MSG.caso + '\n\nProcedimiento: ' + i.name +
-      '\nValor en la lista: ' + (i.precio == null ? 'por cotizar según el implante' : pesos(i.precio)) +
+      (i.precio == null ? '\n¿Me pueden enviar la cotización?' : '\nValor en la lista: ' + pesos(i.precio)) +
       '\n\nDespués de la cirugía, el paciente vuelve a nuestra clínica.';
     return 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(m);
   }
@@ -674,7 +673,7 @@ h2{font-size:clamp(32px,4.6vw,56px)}
     filtros.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.k === reg); });
     if (!ITEMS.length) {
       cuenta.textContent = '';
-      lista.innerHTML = '<div class="vacio-cat"><span>' + (errorPrecios ? 'No pudimos cargar los precios.' : 'Cargando precios…') +
+      lista.innerHTML = '<div class="vacio-cat"><span>' + (errorPrecios ? 'No pudimos cargar los procedimientos.' : 'Cargando procedimientos…') +
         '</span><small>Escríbanos por WhatsApp y le cotizamos el caso.</small></div>';
       return;
     }
@@ -688,9 +687,9 @@ h2{font-size:clamp(32px,4.6vw,56px)}
       var on = i === sel;
       return '<div class="item' + (on ? ' on' : '') + '"><button type="button" class="fila" aria-expanded="' + on + '" data-i="' + ITEMS.indexOf(i) + '">' +
         '<span><span>' + resaltar(i.name, t) + '</span><small>' + esc(i.region) + '</small></span>' + precioHtml(i) + '</button>' +
-        (on ? '<div class="det-cot"><p>' + (i.precio == null ? 'Se cotiza según el implante disponible para el caso.' : 'Valor de la lista de precios.') +
+        (on ? '<div class="det-cot"><p>' + (i.precio == null ? 'Escríbanos y le enviamos la cotización.' : 'Valor de la lista de precios.') +
           ' Después de la cirugía, el paciente vuelve a su clínica.</p>' +
-          '<a class="btn btn-rojo" target="_blank" rel="noopener" href="' + waCaso(i) + '">Derivar este caso por WhatsApp</a></div>' : '') +
+          '<a class="btn btn-rojo" target="_blank" rel="noopener" href="' + waCaso(i) + '">Cotizar y derivar por WhatsApp</a></div>' : '') +
         '</div>';
     }).join('') : '<div class="vacio-cat"><span>No encontramos ese procedimiento.</span><small>Escríbanos por WhatsApp y le confirmamos si lo realizamos.</small></div>';
   }

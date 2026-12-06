@@ -1,5 +1,5 @@
 {
-  "nota": "Precio único para la web, la página de clínicas y el PDF: lista de precios de ortopedia + 15 %, redondeado al millar. Precio null = se cotiza según el implante.",
+  "nota": "Precios ocultos mientras se actualiza la lista (6-dic-2026). Precio null = no se muestra; se cotiza por WhatsApp.",
   "porCotizar": "Se cotizan según el implante disponible para el caso (clavo interlock, TTA).",
   "zonas": [
     {
@@ -51,12 +51,12 @@
       "tecnicas": [
         {
           "nombre": "TPLO · Osteotomía de nivelación de la meseta tibial",
-          "precio": 5132000,
+          "precio": null,
           "lista": "Ligamento cruzado – TPLO"
         },
         {
           "nombre": "TWO · Osteotomía en cuña tibial",
-          "precio": 4858000,
+          "precio": null,
           "lista": "Ligamento cruzado – TWO"
         },
         {
@@ -71,7 +71,7 @@
         },
         {
           "nombre": "Técnica extracapsular",
-          "precio": 1642000,
+          "precio": null,
           "lista": "Ligamento cruzado – extracapsular"
         }
       ],
@@ -84,7 +84,7 @@
       "tecnicas": [
         {
           "nombre": "Meniscectomía",
-          "precio": 958000,
+          "precio": null,
           "lista": "Meniscectomía"
         }
       ]
@@ -96,17 +96,17 @@
       "tecnicas": [
         {
           "nombre": "Transposición de la tuberosidad tibial + capsulorrafia",
-          "precio": 2983000,
+          "precio": null,
           "lista": "Luxación de rótula (TTT + capsulorrafia)"
         },
         {
           "nombre": "Transposición de la tuberosidad tibial + capsulorrafia + surcoplastia",
-          "precio": 1533000,
+          "precio": null,
           "lista": "Luxación de rótula (TTT + capsulorrafia + surcoplastia)"
         },
         {
           "nombre": "Reemplazo del surco troclear (PGR press fit)",
-          "precio": 4790000,
+          "precio": null,
           "lista": "Reemplazo del surco troclear – PGR (press fit)"
         }
       ],
@@ -119,7 +119,7 @@
       "tecnicas": [
         {
           "nombre": "Reconstrucción del ligamento colateral",
-          "precio": 1505000,
+          "precio": null,
           "lista": "Reconstrucción colateral de rodilla"
         }
       ]
@@ -131,17 +131,17 @@
       "tecnicas": [
         {
           "nombre": "Reducción cerrada",
-          "precio": 821000,
+          "precio": null,
           "lista": "Luxación coxofemoral – reducción cerrada"
         },
         {
           "nombre": "Sutura iliotrocantérica",
-          "precio": 1847000,
+          "precio": null,
           "lista": "Luxación coxofemoral – sutura iliotrocantérica"
         },
         {
           "nombre": "Toggle pin",
-          "precio": 2326000,
+          "precio": null,
           "lista": "Luxación coxofemoral – toggle pin"
         }
       ]
@@ -153,12 +153,12 @@
       "tecnicas": [
         {
           "nombre": "Artroplastia de cabeza femoral · perro grande",
-          "precio": 1368000,
+          "precio": null,
           "lista": "Artroplastia de cabeza femoral – perro grande"
         },
         {
           "nombre": "Artroplastia de cabeza femoral · perro pequeño o gato",
-          "precio": 1095000,
+          "precio": null,
           "lista": "Artroplastia de cabeza femoral – perro pequeño / gato"
         }
       ]
@@ -170,7 +170,7 @@
       "tecnicas": [
         {
           "nombre": "Osteosíntesis con agujas",
-          "precio": 1847000,
+          "precio": null,
           "lista": "Fractura de cabeza femoral (agujas)"
         }
       ]
@@ -182,17 +182,17 @@
       "tecnicas": [
         {
           "nombre": "Fractura de ilion con placa",
-          "precio": 3367000,
+          "precio": null,
           "lista": "Fractura de ilion con placa"
         },
         {
           "nombre": "Fractura acetabular con placa",
-          "precio": 4064000,
+          "precio": null,
           "lista": "Fractura acetabular con placa"
         },
         {
           "nombre": "Luxación sacroilíaca con tornillo",
-          "precio": 1642000,
+          "precio": null,
           "lista": "Luxación sacroilíaca con tornillo"
         }
       ]
@@ -204,12 +204,12 @@
       "tecnicas": [
         {
           "nombre": "Fractura de trocánter mayor · banda de tensión",
-          "precio": 1574000,
+          "precio": null,
           "lista": "Fractura de trocánter mayor (banda de tensión)"
         },
         {
           "nombre": "Fractura diafisaria con placa",
-          "precio": 4516000,
+          "precio": null,
           "lista": "Fractura diafisaria de fémur con placa"
         },
         {
@@ -219,17 +219,17 @@
         },
         {
           "nombre": "Fractura diafisaria con Tie-In",
-          "precio": 3257000,
+          "precio": null,
           "lista": "Fractura diafisaria de fémur con Tie-In"
         },
         {
           "nombre": "Fractura distal con placa",
-          "precio": 4516000,
+          "precio": null,
           "lista": "Fractura distal de fémur con placa"
         },
         {
           "nombre": "Fractura supracondílea · agujas cruzadas",
-          "precio": 2532000,
+          "precio": null,
           "lista": "Fractura supracondílea de fémur (agujas cruzadas)"
         }
       ]
@@ -241,27 +241,27 @@
       "tecnicas": [
         {
           "nombre": "Fractura de plato tibial · agujas cruzadas",
-          "precio": 1889000,
+          "precio": null,
           "lista": "Fractura de plato tibial (agujas cruzadas)"
         },
         {
           "nombre": "Avulsión de la tuberosidad tibial",
-          "precio": 1943000,
+          "precio": null,
           "lista": "Avulsión de tuberosidad tibial"
         },
         {
           "nombre": "Fractura diafisaria con placa",
-          "precio": 3503000,
+          "precio": null,
           "lista": "Fractura diafisaria de tibia con placa"
         },
         {
           "nombre": "Fractura diafisaria con fijador externo",
-          "precio": 1984000,
+          "precio": null,
           "lista": "Fractura diafisaria de tibia con fijador externo"
         },
         {
           "nombre": "Fractura distal · agujas cruzadas",
-          "precio": 2532000,
+          "precio": null,
           "lista": "Fractura distal de tibia (agujas cruzadas)"
         }
       ]
@@ -273,22 +273,22 @@
       "tecnicas": [
         {
           "nombre": "Fractura de calcáneo · banda de tensión",
-          "precio": 2463000,
+          "precio": null,
           "lista": "Fractura de calcáneo (banda de tensión)"
         },
         {
           "nombre": "Rotura del tendón de Aquiles (calcáneo común)",
-          "precio": 1642000,
+          "precio": null,
           "lista": "Rotura del tendón calcáneo común"
         },
         {
           "nombre": "Reconstrucción del ligamento colateral de tarso",
-          "precio": 1437000,
+          "precio": null,
           "lista": "Reconstrucción colateral de tarso"
         },
         {
           "nombre": "Fractura de metatarsianos",
-          "precio": 1095000,
+          "precio": null,
           "lista": "Fractura de metatarsos"
         }
       ]
@@ -300,17 +300,17 @@
       "tecnicas": [
         {
           "nombre": "Artrodesis tarso-metatarsiana con placa",
-          "precio": 4105000,
+          "precio": null,
           "lista": "Artrodesis tarso-metatarsiana con placa"
         },
         {
           "nombre": "Artrodesis pantarsal con placa",
-          "precio": 4653000,
+          "precio": null,
           "lista": "Artrodesis pantarsal con placa"
         },
         {
           "nombre": "Artrodesis pantarsal con agujas cruzadas",
-          "precio": 2874000,
+          "precio": null,
           "lista": "Artrodesis pantarsal con agujas cruzadas"
         }
       ]
@@ -322,7 +322,7 @@
       "tecnicas": [
         {
           "nombre": "Fractura diafisaria con placa",
-          "precio": 4188000,
+          "precio": null,
           "lista": "Fractura diafisaria de húmero con placa y tornillos"
         },
         {
@@ -332,22 +332,22 @@
         },
         {
           "nombre": "Fractura diafisaria con Tie-In",
-          "precio": 3257000,
+          "precio": null,
           "lista": "Fractura diafisaria de húmero con Tie-In"
         },
         {
           "nombre": "Fractura intercondílea en L · aguja + tornillo",
-          "precio": 3148000,
+          "precio": null,
           "lista": "Fractura intercondilar de húmero en L (aguja + tornillo)"
         },
         {
           "nombre": "Fractura intercondílea en L · placa + tornillos",
-          "precio": 4721000,
+          "precio": null,
           "lista": "Fractura intercondilar de húmero en L (placa + tornillos)"
         },
         {
           "nombre": "Fractura intercondílea en Y",
-          "precio": 5748000,
+          "precio": null,
           "lista": "Fractura intercondilar de húmero en Y"
         }
       ]
@@ -359,17 +359,17 @@
       "tecnicas": [
         {
           "nombre": "Fragmentación del proceso coronoides",
-          "precio": 1368000,
+          "precio": null,
           "lista": "Fragmentación del proceso coronoides"
         },
         {
           "nombre": "No unión del proceso ancóneo",
-          "precio": 2053000,
+          "precio": null,
           "lista": "No unión del proceso ancóneo"
         },
         {
           "nombre": "OCD de cóndilo humeral",
-          "precio": 3011000,
+          "precio": null,
           "lista": "OCD de cóndilo humeral"
         }
       ]
@@ -381,12 +381,12 @@
       "tecnicas": [
         {
           "nombre": "Reducción cerrada",
-          "precio": 821000,
+          "precio": null,
           "lista": "Luxación de codo – reducción cerrada"
         },
         {
           "nombre": "Tornillos + cerclaje",
-          "precio": 1505000,
+          "precio": null,
           "lista": "Luxación de codo – tornillos + cerclaje"
         }
       ]
@@ -398,12 +398,12 @@
       "tecnicas": [
         {
           "nombre": "Banda de tensión",
-          "precio": 2463000,
+          "precio": null,
           "lista": "Fractura de olécranon – banda de tensión"
         },
         {
           "nombre": "Placa + tornillos",
-          "precio": 3284000,
+          "precio": null,
           "lista": "Fractura de olécranon – placa + tornillos"
         }
       ]
@@ -415,7 +415,7 @@
       "tecnicas": [
         {
           "nombre": "Tratamiento quirúrgico",
-          "precio": 1368000,
+          "precio": null,
           "lista": "Higroma de codo (quirúrgico)"
         }
       ]
@@ -427,32 +427,32 @@
       "tecnicas": [
         {
           "nombre": "OCD de cabeza humeral",
-          "precio": 3011000,
+          "precio": null,
           "lista": "OCD de cabeza humeral"
         },
         {
           "nombre": "Tenotomía del bíceps braquial",
-          "precio": 3011000,
+          "precio": null,
           "lista": "Tenotomía del bíceps braquial"
         },
         {
           "nombre": "Tenodesis del bíceps braquial",
-          "precio": 3011000,
+          "precio": null,
           "lista": "Tenodesis del bíceps braquial"
         },
         {
           "nombre": "Tenodesis bicipital · tornillo + arandela",
-          "precio": 3079000,
+          "precio": null,
           "lista": "Tenodesis bicipital (tornillo + arandela)"
         },
         {
           "nombre": "Contractura del supra/infraespinoso",
-          "precio": 2326000,
+          "precio": null,
           "lista": "Contractura del supra/infraespinoso"
         },
         {
           "nombre": "Infiltración articular",
-          "precio": 411000,
+          "precio": null,
           "lista": "Infiltración articular"
         }
       ]
@@ -464,12 +464,12 @@
       "tecnicas": [
         {
           "nombre": "Con cerclajes",
-          "precio": 3011000,
+          "precio": null,
           "lista": "Fractura de escápula con cerclajes"
         },
         {
           "nombre": "Con placa + tornillos",
-          "precio": 3996000,
+          "precio": null,
           "lista": "Fractura de escápula con placa y tornillos"
         }
       ]
@@ -481,22 +481,22 @@
       "tecnicas": [
         {
           "nombre": "Fractura de radio con placa",
-          "precio": 3832000,
+          "precio": null,
           "lista": "Fractura de radio con placa y tornillos"
         },
         {
           "nombre": "Fractura de radio con fijador externo",
-          "precio": 2395000,
+          "precio": null,
           "lista": "Fractura de radio con fijador externo"
         },
         {
           "nombre": "Fractura distal de radio · placa en T",
-          "precio": 3627000,
+          "precio": null,
           "lista": "Fractura de radio distal (placa en T)"
         },
         {
           "nombre": "Fractura de metacarpianos",
-          "precio": 1095000,
+          "precio": null,
           "lista": "Fractura de metacarpos"
         }
       ]
@@ -508,7 +508,7 @@
       "tecnicas": [
         {
           "nombre": "Osteotomía / ostectomía de cúbito",
-          "precio": 1642000,
+          "precio": null,
           "lista": "Osteotomía / ostectomía de cúbito"
         }
       ]
@@ -520,27 +520,27 @@
       "tecnicas": [
         {
           "nombre": "Reconstrucción del ligamento colateral de carpo",
-          "precio": 1711000,
+          "precio": null,
           "lista": "Reconstrucción colateral de carpo"
         },
         {
           "nombre": "Tenotomía del abductor largo del pulgar",
-          "precio": 1505000,
+          "precio": null,
           "lista": "Tenotomía del abductor largo del pulgar"
         },
         {
           "nombre": "Artrodesis pancarpal con placa",
-          "precio": 4653000,
+          "precio": null,
           "lista": "Artrodesis pancarpal con placa"
         },
         {
           "nombre": "Artrodesis pancarpal con agujas cruzadas",
-          "precio": 2874000,
+          "precio": null,
           "lista": "Artrodesis pancarpal con agujas cruzadas"
         },
         {
           "nombre": "Infiltración de carpo",
-          "precio": 411000,
+          "precio": null,
           "lista": "Infiltración de carpo"
         }
       ]
@@ -552,17 +552,17 @@
       "tecnicas": [
         {
           "nombre": "Con cerclajes",
-          "precio": 684000,
+          "precio": null,
           "lista": "Fractura de mandíbula con cerclajes"
         },
         {
           "nombre": "Fractura de sínfisis mandibular",
-          "precio": 684000,
+          "precio": null,
           "lista": "Fractura de sínfisis mandibular"
         },
         {
           "nombre": "Con placa + tornillos",
-          "precio": 3148000,
+          "precio": null,
           "lista": "Fractura de mandíbula con placa y tornillos"
         }
       ]
@@ -574,7 +574,7 @@
       "tecnicas": [
         {
           "nombre": "Mandibulectomía",
-          "precio": 2326000,
+          "precio": null,
           "lista": "Mandibulectomía"
         }
       ]
@@ -586,17 +586,17 @@
       "tecnicas": [
         {
           "nombre": "Amputación de miembro · perro",
-          "precio": 1847000,
+          "precio": null,
           "lista": "Amputación de miembro – perro"
         },
         {
           "nombre": "Amputación de miembro · gato",
-          "precio": 1505000,
+          "precio": null,
           "lista": "Amputación de miembro – gato"
         },
         {
           "nombre": "Amputación de falange",
-          "precio": 890000,
+          "precio": null,
           "lista": "Amputación de falange"
         }
       ]
@@ -608,17 +608,17 @@
       "tecnicas": [
         {
           "nombre": "Agujas",
-          "precio": 684000,
+          "precio": null,
           "lista": "Retiro de implantes – agujas"
         },
         {
           "nombre": "Fijador externo",
-          "precio": 684000,
+          "precio": null,
           "lista": "Retiro de implantes – fijador externo"
         },
         {
           "nombre": "Placa",
-          "precio": 1095000,
+          "precio": null,
           "lista": "Retiro de implantes – placa"
         }
       ]
@@ -630,12 +630,12 @@
       "tecnicas": [
         {
           "nombre": "Tenorrafia",
-          "precio": 1095000,
+          "precio": null,
           "lista": "Tenorrafia"
         },
         {
           "nombre": "Tenorrafia + fijador externo",
-          "precio": 1300000,
+          "precio": null,
           "lista": "Tenorrafia + fijador externo"
         }
       ]
@@ -647,7 +647,7 @@
       "tecnicas": [
         {
           "nombre": "Biopsia ósea",
-          "precio": 1026000,
+          "precio": null,
           "lista": "Biopsia de hueso"
         }
       ]

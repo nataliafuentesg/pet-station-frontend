@@ -67,11 +67,12 @@ const waLink = computed(() => {
     msj += `\n\nDiagnóstico: *${d.nombre}*`;
     if (tecnica.value) {
       msj += `\nProcedimiento: ${tecnica.value.nombre}`;
-      msj += `\nValor en el cotizador: ${tecnica.value.precio != null ? pesos(tecnica.value.precio) : 'por cotizar'}`;
+      if (tecnica.value.precio != null) msj += `\nValor en el cotizador: ${pesos(tecnica.value.precio)}`;
     } else if (rango.value) {
       msj += `\nRango en el cotizador: ${rango.value}`;
     }
   }
+  if (!rango.value) msj += '\n\n¿Me pueden enviar la cotización?';
   return `https://wa.me/${props.telefono}?text=${encodeURIComponent(msj)}`;
 });
 </script>
@@ -116,10 +117,10 @@ const waLink = computed(() => {
 
       <!-- Resultado -->
       <div v-if="elegido" class="min-w-0 bg-white dark:bg-[#0b0b0b] rounded-[2rem] border border-slate-100 dark:border-white/10 p-6 md:p-8 flex flex-col lg:sticky lg:top-32 self-start w-full" aria-live="polite">
-          <span class="text-[10px] font-black uppercase tracking-widest text-[#DE1F27]">2 · Valor estimado</span>
+          <span class="text-[10px] font-black uppercase tracking-widest text-[#DE1F27]">{{ rango ? '2 · Valor estimado' : '2 · Tu cotización' }}</span>
           <h3 class="text-2xl md:text-3xl font-[1000] uppercase italic text-[#152C77] dark:text-white leading-tight mt-2">{{ elegido.nombre }}</h3>
           <p v-if="rango" class="text-3xl md:text-4xl font-[1000] text-[#152C77] dark:text-white mt-4 tracking-tight">{{ rango }}</p>
-          <p v-else class="text-xl font-[1000] text-[#152C77] dark:text-white mt-4">Se cotiza en la valoración</p>
+          <p v-else class="text-xl font-[1000] text-[#152C77] dark:text-white mt-4">Pídenos la cotización por WhatsApp</p>
 
           <p v-if="elegido.tecnicas.length > 1" class="text-sm text-slate-500 dark:text-slate-400 mt-5 mb-2">
             Según la técnica. El Dr. Fontecha define cuál es la indicada en la valoración:
@@ -134,8 +135,8 @@ const waLink = computed(() => {
                     :class="tecnica === t ? 'border-[#DE1F27] bg-[#DE1F27]' : 'border-slate-300 dark:border-white/30 group-hover:border-[#152C77]'"></span>
                   {{ t.nombre }}
                 </span>
-                <span class="text-sm font-black whitespace-nowrap" :class="t.precio != null ? 'text-[#152C77] dark:text-white' : 'text-slate-400'">
-                  {{ t.precio != null ? pesos(t.precio) : 'Por cotizar' }}
+                <span v-if="t.precio != null" class="text-sm font-black whitespace-nowrap" :class="t.precio != null ? 'text-[#152C77] dark:text-white' : 'text-slate-400'">
+                  {{ pesos(t.precio) }}
                 </span>
               </button>
             </li>
@@ -145,13 +146,13 @@ const waLink = computed(() => {
 
           <a :href="waLink" target="_blank" rel="noopener" @click="trackWaClick('ortopedia-cotizador')"
             class="mt-6 inline-flex items-center justify-center gap-3 bg-[#152C77] hover:bg-[#DE1F27] text-white px-6 py-5 rounded-2xl font-[1000] uppercase text-[11px] tracking-widest shadow-xl transition-all hover:scale-[1.02] active:scale-95">
-            💬 Enviar cotización por WhatsApp
+            💬 {{ rango ? 'Enviar cotización por WhatsApp' : 'Pedir cotización por WhatsApp' }}
           </a>
           <button type="button" @click="agendarEnLinea"
             class="mt-3 inline-flex items-center justify-center gap-2 border-2 border-[#152C77] dark:border-white/30 text-[#152C77] dark:text-white px-6 py-4 rounded-2xl font-[1000] uppercase text-[11px] tracking-widest hover:border-[#DE1F27] hover:text-[#DE1F27] transition-colors">
             📅 Agendar valoración en línea
           </button>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-4 leading-relaxed">
+          <p v-if="rango" class="text-xs text-slate-500 dark:text-slate-400 mt-4 leading-relaxed">
             Valor estimado de la cirugía en pesos colombianos.
             Es una guía: el presupuesto final te lo da Pet Station después de valorar a tu mascota y revisar sus radiografías.
           </p>
