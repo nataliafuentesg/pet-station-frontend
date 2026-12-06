@@ -153,7 +153,7 @@ const waLink = computed(() => {
           </button>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-4 leading-relaxed">
             Valor estimado de la cirugía en pesos colombianos.
-            Es una guía: el presupuesto final lo da el Dr. Fontecha después de valorar a tu mascota y revisar sus radiografías.
+            Es una guía: el presupuesto final te lo da Pet Station después de valorar a tu mascota y revisar sus radiografías.
           </p>
       </div>
 
