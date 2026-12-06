@@ -5,6 +5,7 @@ import { useJsonLd } from '@/composables/useJsonLd';
 import { useReveal } from '@/composables/useReveal';
 import { useTracking } from '@/composables/useTracking';
 import { useWaTracking } from '@/composables/useWaTracking';
+import CotizadorOrtopedia from '@/components/ortopedia/CotizadorOrtopedia.vue';
 
 const { trackViewService } = useTracking();
 const { trackView, trackWaClick } = useWaTracking();
@@ -118,7 +119,7 @@ const faqs = [
   },
   {
     p: '¿Cuánto cuesta una cirugía de ortopedia para perros?',
-    r: 'El valor depende de la técnica, de los implantes y del tamaño de tu mascota. Después de la valoración y las radiografías te damos un presupuesto claro, con honorarios y material quirúrgico detallados, antes de programar la cirugía.',
+    r: 'Depende del diagnóstico y de la técnica. En el cotizador de esta página puedes ver el valor estimado de cada cirugía, con honorarios, materiales de osteosíntesis e IVA incluidos; por ejemplo, la TPLO para ligamento cruzado cuesta $5.132.000. El presupuesto final te lo damos después de la valoración y las radiografías, antes de programar la cirugía.',
   },
   {
     p: '¿También operan gatos?',
@@ -259,9 +260,9 @@ onMounted(() => {
               class="inline-flex items-center justify-center gap-3 bg-[#152C77] hover:bg-[#DE1F27] text-white px-8 py-5 rounded-2xl font-[1000] uppercase text-[11px] tracking-widest shadow-xl transition-all hover:scale-[1.02] active:scale-95">
               💬 Agendar valoración
             </a>
-            <a href="#que-tratamos"
+            <a href="#cotizador"
               class="inline-flex items-center justify-center gap-2 border-2 border-[#152C77] dark:border-white/30 text-[#152C77] dark:text-white px-8 py-5 rounded-2xl font-[1000] uppercase text-[11px] tracking-widest hover:border-[#DE1F27] hover:text-[#DE1F27] transition-colors">
-              Ver qué tratamos
+              Cotizar la cirugía
             </a>
           </div>
           <dl class="grid grid-cols-3 gap-4 pt-6 max-w-md mx-auto lg:mx-0">
@@ -335,6 +336,21 @@ onMounted(() => {
             </a>
           </article>
         </div>
+      </section>
+
+      <!-- Cotizador -->
+      <section id="cotizador" class="scroll-mt-32 mb-24">
+        <div class="max-w-3xl mb-10 space-y-4">
+          <span class="text-[10px] font-black uppercase text-[#DE1F27] tracking-widest">Cotizador</span>
+          <h2 class="text-3xl md:text-5xl font-[1000] uppercase italic text-[#152C77] dark:text-white leading-[0.95] tracking-tighter">
+            ¿Cuánto cuesta la cirugía ortopédica de tu mascota?
+          </h2>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+            Si tu veterinario ya te dio un diagnóstico, búscalo aquí y mira el valor estimado de la cirugía. Luego envíanos
+            la cotización por WhatsApp para agendar la valoración con el Dr. Fontecha.
+          </p>
+        </div>
+        <CotizadorOrtopedia :telefono="TELEFONO" />
       </section>
 
       <!-- Especialista -->
