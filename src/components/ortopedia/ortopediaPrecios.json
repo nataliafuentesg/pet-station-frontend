@@ -1,6 +1,5 @@
 {
   "nota": "Precio único para la web, la página de clínicas y el PDF: lista de precios de ortopedia + 15 %, redondeado al millar. Precio null = se cotiza según el implante.",
-  "incluye": "Honorarios del procedimiento, materiales de osteosíntesis e IVA del 19 %.",
   "porCotizar": "Se cotizan según el implante disponible para el caso (clavo interlock, TTA).",
   "zonas": [
     {

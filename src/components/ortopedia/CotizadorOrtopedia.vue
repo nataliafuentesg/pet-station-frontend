@@ -152,7 +152,7 @@ const waLink = computed(() => {
             📅 Agendar valoración en línea
           </button>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-4 leading-relaxed">
-            Valor estimado de la cirugía en pesos colombianos, con honorarios, materiales de osteosíntesis e IVA incluidos.
+            Valor estimado de la cirugía en pesos colombianos.
             Es una guía: el presupuesto final lo da el Dr. Fontecha después de valorar a tu mascota y revisar sus radiografías.
           </p>
       </div>

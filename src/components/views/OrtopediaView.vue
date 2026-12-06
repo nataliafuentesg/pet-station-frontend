@@ -120,7 +120,7 @@ const faqs = [
   },
   {
     p: '¿Cuánto cuesta una cirugía de ortopedia para perros?',
-    r: 'Depende del diagnóstico y de la técnica. En el cotizador de esta página puedes ver el valor estimado de cada cirugía, con honorarios, materiales de osteosíntesis e IVA incluidos; por ejemplo, la TPLO para ligamento cruzado cuesta $5.132.000. El presupuesto final te lo damos después de la valoración y las radiografías, antes de programar la cirugía.',
+    r: 'Depende del diagnóstico y de la técnica. En el cotizador de esta página puedes ver el valor estimado de cada cirugía; por ejemplo, la TPLO para ligamento cruzado cuesta $5.132.000. El presupuesto final te lo damos después de la valoración y las radiografías, antes de programar la cirugía.',
   },
   {
     p: '¿También operan gatos?',
