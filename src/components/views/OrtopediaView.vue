@@ -6,6 +6,7 @@ import { useReveal } from '@/composables/useReveal';
 import { useTracking } from '@/composables/useTracking';
 import { useWaTracking } from '@/composables/useWaTracking';
 import CotizadorOrtopedia from '@/components/ortopedia/CotizadorOrtopedia.vue';
+import AgendaOrtopedia from '@/components/ortopedia/AgendaOrtopedia.vue';
 
 const { trackViewService } = useTracking();
 const { trackView, trackWaClick } = useWaTracking();
@@ -139,6 +140,12 @@ const faqs = [
   },
 ];
 
+const motivoAgenda = ref('');
+const irAAgendar = (motivo) => {
+  if (motivo) motivoAgenda.value = motivo;
+  document.getElementById('agendar')?.scrollIntoView({ behavior: 'smooth' });
+};
+
 const abierta = ref(0);
 const toggleFaq = (i) => { abierta.value = abierta.value === i ? -1 : i; };
 
@@ -256,9 +263,9 @@ onMounted(() => {
             especialista con más de 20 años de experiencia en España y Colombia. Ligamento cruzado, luxación de rótula, cadera y fracturas.
           </p>
           <div class="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start pt-2">
-            <a :href="waLink()" target="_blank" rel="noopener" @click="clickWa('portada')"
+            <a href="#agendar"
               class="inline-flex items-center justify-center gap-3 bg-[#152C77] hover:bg-[#DE1F27] text-white px-8 py-5 rounded-2xl font-[1000] uppercase text-[11px] tracking-widest shadow-xl transition-all hover:scale-[1.02] active:scale-95">
-              💬 Agendar valoración
+              📅 Agendar valoración
             </a>
             <a href="#cotizador"
               class="inline-flex items-center justify-center gap-2 border-2 border-[#152C77] dark:border-white/30 text-[#152C77] dark:text-white px-8 py-5 rounded-2xl font-[1000] uppercase text-[11px] tracking-widest hover:border-[#DE1F27] hover:text-[#DE1F27] transition-colors">
@@ -350,7 +357,21 @@ onMounted(() => {
             la cotización por WhatsApp para agendar la valoración con el Dr. Fontecha.
           </p>
         </div>
-        <CotizadorOrtopedia :telefono="TELEFONO" />
+        <CotizadorOrtopedia :telefono="TELEFONO" @agendar="irAAgendar" />
+      </section>
+
+      <!-- Agenda -->
+      <section id="agendar" class="scroll-mt-32 mb-24">
+        <div class="max-w-3xl mb-10 space-y-4">
+          <span class="text-[10px] font-black uppercase text-[#DE1F27] tracking-widest">Agenda en línea</span>
+          <h2 class="text-3xl md:text-5xl font-[1000] uppercase italic text-[#152C77] dark:text-white leading-[0.95] tracking-tighter">
+            Agenda la valoración con el Dr. Fontecha
+          </h2>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+            Elige uno de los horarios libres del especialista y deja tus datos. Te llega la confirmación por correo y WhatsApp.
+          </p>
+        </div>
+        <AgendaOrtopedia :telefono="TELEFONO" :motivo="motivoAgenda" />
       </section>
 
       <!-- Especialista -->

@@ -6,6 +6,7 @@ import { useWaTracking } from '@/composables/useWaTracking';
 const props = defineProps({
   telefono: { type: String, required: true },
 });
+const emit = defineEmits(['agendar']);
 
 const { trackWaClick } = useWaTracking();
 const { zonas, diagnosticos } = ortopediaPrecios;
@@ -48,6 +49,13 @@ const rango = computed(() => {
   const max = Math.max(...precios);
   return min === max ? pesos(min) : `${pesos(min)} – ${pesos(max)}`;
 });
+
+function agendarEnLinea() {
+  const d = elegido.value;
+  let motivo = d ? `Diagnóstico: ${d.nombre}` : '';
+  if (d && tecnica.value) motivo += ` · ${tecnica.value.nombre}`;
+  emit('agendar', motivo);
+}
 
 const waLink = computed(() => {
   const d = elegido.value;
@@ -134,8 +142,12 @@ const waLink = computed(() => {
 
           <a :href="waLink" target="_blank" rel="noopener" @click="trackWaClick('ortopedia-cotizador')"
             class="mt-6 inline-flex items-center justify-center gap-3 bg-[#152C77] hover:bg-[#DE1F27] text-white px-6 py-5 rounded-2xl font-[1000] uppercase text-[11px] tracking-widest shadow-xl transition-all hover:scale-[1.02] active:scale-95">
-            💬 Enviar cotización y agendar valoración
+            💬 Enviar cotización por WhatsApp
           </a>
+          <button type="button" @click="agendarEnLinea"
+            class="mt-3 inline-flex items-center justify-center gap-2 border-2 border-[#152C77] dark:border-white/30 text-[#152C77] dark:text-white px-6 py-4 rounded-2xl font-[1000] uppercase text-[11px] tracking-widest hover:border-[#DE1F27] hover:text-[#DE1F27] transition-colors">
+            📅 Agendar valoración en línea
+          </button>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-4 leading-relaxed">
             Valor estimado de la cirugía en pesos colombianos, con honorarios, materiales de osteosíntesis e IVA incluidos.
             Es una guía: el presupuesto final lo da el Dr. Fontecha después de valorar a tu mascota y revisar sus radiografías.
