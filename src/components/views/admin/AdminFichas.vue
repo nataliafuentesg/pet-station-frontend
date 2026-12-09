@@ -85,7 +85,10 @@
             </div>
             <div class="grid gap-2 sm:grid-cols-2">
               <label class="block">
-                <span class="block text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Mascota</span>
+                <span class="block text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">
+                  Mascota
+                  <span v-if="r.mascotaSugerida && editables[r.clienteId].mascota === r.mascotaSugerida" class="normal-case tracking-normal text-amber-600">· sacada de la factura, revísela</span>
+                </span>
                 <input v-model="editables[r.clienteId].mascota" placeholder="Solo el nombre, ej. Luna"
                   class="w-full px-3 py-2 bg-amber-50 dark:bg-white/5 border border-amber-200 dark:border-white/10 rounded-xl text-sm font-bold dark:text-white focus:outline-none focus:ring-2 focus:ring-[#152C77]/30" />
               </label>
@@ -385,7 +388,7 @@ async function cargarPendientes() {
   const { data } = await api.get('/admin/fichas/recordatorios/pendientes');
   for (const r of data) {
     if (r.origen === 'ALIADDO' && !editables[r.clienteId])
-      editables[r.clienteId] = { mascota: r.mascota || '', telefono: r.telefono || '' };
+      editables[r.clienteId] = { mascota: r.mascota || r.mascotaSugerida || '', telefono: r.telefono || '' };
   }
   pendientes.value = data;
 }
