@@ -38,13 +38,88 @@
         Las mascotas cuyo tutor respondió BAJA no aparecen.
       </p>
 
+      <!-- Facturas de Aliaddo: clientes que hicieron peluquería sin llenar el formato -->
+      <div class="bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-[2rem] p-5">
+        <button @click="verCarga = !verCarga" class="w-full flex items-center justify-between gap-3 text-left">
+          <span>
+            <span class="block text-[12px] font-black dark:text-white">🧾 Subir facturas de Aliaddo</span>
+            <span class="block text-[10px] font-bold text-slate-500 dark:text-slate-400">Cada semana: el reporte de venta detallado. Así salen también los clientes que no llenaron el formato.</span>
+          </span>
+          <span class="text-slate-400 text-sm">{{ verCarga ? '▲' : '▼' }}</span>
+        </button>
+        <div v-if="verCarga" class="mt-4 grid gap-3 md:grid-cols-2">
+          <label class="block rounded-2xl border border-dashed border-slate-300 dark:border-white/20 p-4 cursor-pointer hover:border-[#152C77]/50">
+            <span class="block text-[11px] font-black dark:text-white">1. Reporte de venta detallado</span>
+            <span class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1">El de Aliaddo de la semana pasada (lunes a domingo), en Excel.</span>
+            <input type="file" accept=".xlsx" class="hidden" :disabled="subiendo" @change="subir($event, 'ventas')" />
+          </label>
+          <label class="block rounded-2xl border border-dashed border-slate-300 dark:border-white/20 p-4 cursor-pointer hover:border-[#152C77]/50">
+            <span class="block text-[11px] font-black dark:text-white">Directorio de clientes</span>
+            <span class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1">Solo cuando hay clientes nuevos (si el reporte dice que alguno no está en el directorio). Súbalo antes del reporte.</span>
+            <input type="file" accept=".xlsx" class="hidden" :disabled="subiendo" @change="subir($event, 'directorio')" />
+          </label>
+          <p v-if="subiendo" class="md:col-span-2 text-[11px] font-bold text-slate-500">Leyendo el archivo...</p>
+          <div v-if="resultadoCarga" class="md:col-span-2 text-[11px] font-bold text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-white/5 rounded-2xl p-3 space-y-1">
+            <p v-for="l in resultadoCarga" :key="l">{{ l }}</p>
+          </div>
+        </div>
+      </div>
+
       <div v-if="!cargando && !pendientes.length" class="py-16 text-center text-slate-400 font-bold text-sm">
         No hay recordatorios pendientes hoy 🎉
       </div>
 
-      <div v-for="r in pendientes" :key="r.tipo + r.fichaId + r.referencia"
+      <div v-for="r in pendientes" :key="r.tipo + (r.clienteId ? 'c' + r.clienteId : r.fichaId) + r.referencia"
         class="bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-[2rem] p-5">
-        <div class="flex flex-col md:flex-row md:items-start gap-4">
+
+        <!-- Cliente de las facturas de Aliaddo: el equipo escribe la mascota -->
+        <div v-if="r.origen === 'ALIADDO'" class="flex flex-col md:flex-row md:items-start gap-4">
+          <div class="flex-1 min-w-0 space-y-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="text-sm font-[1000] uppercase italic dark:text-white">{{ r.tutor }}</span>
+                <span class="text-[9px] font-black px-2 py-1 rounded-xl bg-amber-100 text-amber-700">🧾 {{ r.detalle }}</span>
+                <span v-if="r.empresa" class="text-[9px] font-black px-2 py-1 rounded-xl bg-slate-100 text-slate-600">Empresa</span>
+              </div>
+              <p v-if="r.pista" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">En la factura: {{ r.pista }}</p>
+            </div>
+            <div class="grid gap-2 sm:grid-cols-2">
+              <label class="block">
+                <span class="block text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Mascota</span>
+                <input v-model="editables[r.clienteId].mascota" placeholder="Solo el nombre, ej. Luna"
+                  class="w-full px-3 py-2 bg-amber-50 dark:bg-white/5 border border-amber-200 dark:border-white/10 rounded-xl text-sm font-bold dark:text-white focus:outline-none focus:ring-2 focus:ring-[#152C77]/30" />
+              </label>
+              <label class="block">
+                <span class="block text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Celular</span>
+                <select v-if="r.telefonosOpciones.length && !r.telefono" v-model="editables[r.clienteId].telefono"
+                  class="w-full px-3 py-2 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl text-sm font-bold dark:text-white">
+                  <option value="">Escoja el celular...</option>
+                  <option v-for="t in r.telefonosOpciones" :key="t" :value="t">{{ telefonoBonito(t) }}</option>
+                </select>
+                <input v-else v-model="editables[r.clienteId].telefono" inputmode="numeric" placeholder="Celular de 10 dígitos"
+                  class="w-full px-3 py-2 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl text-sm font-bold dark:text-white focus:outline-none focus:ring-2 focus:ring-[#152C77]/30" />
+              </label>
+            </div>
+            <p class="text-[11px] text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-white/5 rounded-2xl p-3 whitespace-pre-wrap leading-relaxed">{{ textoAliaddo(r) }}</p>
+          </div>
+
+          <div class="flex flex-row flex-wrap md:flex-col gap-2 md:w-44 shrink-0">
+            <button v-if="r.plantillaLista" @click="enviarPlantillaAliaddo(r)" :disabled="ocupado || !listoAliaddo(r)"
+              class="flex-1 px-3 py-2.5 rounded-xl bg-[#152C77] text-white text-[9px] font-black uppercase tracking-widest disabled:opacity-40">
+              📤 Enviar automático
+            </button>
+            <button @click="escribirAliaddo(r)" :disabled="ocupado || !listoAliaddo(r)"
+              class="flex-1 px-3 py-2.5 rounded-xl bg-[#25D366] text-white text-[9px] font-black uppercase tracking-widest disabled:opacity-40">
+              💬 Escribir por WhatsApp
+            </button>
+            <button @click="omitirAliaddo(r)" :disabled="ocupado"
+              class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300 text-[9px] font-black uppercase tracking-widest disabled:opacity-40">
+              Omitir
+            </button>
+          </div>
+        </div>
+
+        <div v-else class="flex flex-col md:flex-row md:items-start gap-4">
           <div class="flex-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2 mb-1">
               <span class="text-sm font-[1000] uppercase italic dark:text-white">{{ r.mascota }}</span>
@@ -308,6 +383,10 @@ const emojiEspecie = e => (/gat|felin/i.test(e || '') ? '🐱' : /perr|can/i.tes
 // ── Cargar ──
 async function cargarPendientes() {
   const { data } = await api.get('/admin/fichas/recordatorios/pendientes');
+  for (const r of data) {
+    if (r.origen === 'ALIADDO' && !editables[r.clienteId])
+      editables[r.clienteId] = { mascota: r.mascota || '', telefono: r.telefono || '' };
+  }
   pendientes.value = data;
 }
 async function cargarFichas() {
@@ -359,6 +438,110 @@ function marcarManual(r) {
 }
 function omitir(r) {
   if (confirm(`¿Omitir este recordatorio de ${r.mascota}? No se le envía y sale de la lista.`)) registrar(r, 'OMITIDO');
+}
+
+// ── Clientes de las facturas de Aliaddo ──
+const verCarga = ref(false);
+const subiendo = ref(false);
+const resultadoCarga = ref(null);
+const editables = reactive({});
+
+const celular10 = t => {
+  const d = String(t || '').replace(/\D/g, '');
+  return d.length >= 10 ? d.slice(-10) : '';
+};
+const listoAliaddo = r => !!(editables[r.clienteId]?.mascota.trim() && celular10(editables[r.clienteId]?.telefono));
+const textoAliaddo = r => {
+  const m = editables[r.clienteId]?.mascota.trim();
+  return m ? r.textoModelo.replace('{mascota}', m) : 'Escriba la mascota para ver el mensaje.';
+};
+
+async function subir(e, cual) {
+  const archivo = e.target.files?.[0];
+  e.target.value = '';
+  if (!archivo) return;
+  subiendo.value = true;
+  resultadoCarga.value = null;
+  try {
+    const form = new FormData();
+    form.append('archivo', archivo);
+    const { data } = await api.post(`/admin/fichas/aliaddo/${cual}`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    if (cual === 'directorio') {
+      resultadoCarga.value = [`✅ Directorio cargado: ${data.clientes} clientes. Ahora suba el reporte de ventas.`];
+    } else {
+      const lineas = [
+        `✅ Reporte del ${fechaBonita(data.desde)} al ${fechaBonita(data.hasta)}: ${data.clientes} clientes con peluquería (${data.nuevos} nuevos).`,
+      ];
+      if (data.sinCelular) lineas.push(`📵 ${data.sinCelular} sin celular: escríbalo en la tarjeta si lo conoce.`);
+      if (data.sinDirectorio.length)
+        lineas.push(`⚠️ No están en el directorio (suba el directorio actualizado y otra vez el reporte): ${data.sinDirectorio.join(', ')}`);
+      resultadoCarga.value = lineas;
+      await cargarPendientes();
+    }
+  } catch (err) {
+    resultadoCarga.value = [`❌ ${mensajeError(err)}`];
+  } finally {
+    subiendo.value = false;
+  }
+}
+
+async function prepararAliaddo(r) {
+  const ed = editables[r.clienteId];
+  const { data } = await api.post(`/admin/fichas/aliaddo/${r.clienteId}/preparar`, {
+    mascota: ed.mascota.trim(), telefono: celular10(ed.telefono),
+  });
+  return data;
+}
+
+async function registrarAliaddo(r, como) {
+  await api.post(`/admin/fichas/aliaddo/${r.clienteId}/registrar`, { como, quien: quien() });
+  pendientes.value = pendientes.value.filter(x => x !== r);
+}
+
+async function escribirAliaddo(r) {
+  // La ventana se abre en el clic: si se abre después de esperar al servidor, el navegador la bloquea
+  const ventana = window.open('', '_blank');
+  ocupado.value = true;
+  try {
+    const data = await prepararAliaddo(r);
+    if (ventana) ventana.location.href = data.linkManual;
+    else window.location.href = data.linkManual;
+    setTimeout(async () => {
+      if (!confirm(`¿Le enviaste el mensaje a ${r.tutor}?\n\nSi dices que sí, sale de la lista.`)) return;
+      try { await registrarAliaddo(r, 'MANUAL'); } catch (e) { alert(mensajeError(e)); }
+    }, 400);
+  } catch (e) {
+    ventana?.close();
+    alert(mensajeError(e));
+  } finally {
+    ocupado.value = false;
+  }
+}
+
+async function enviarPlantillaAliaddo(r) {
+  const ed = editables[r.clienteId];
+  if (!confirm(`¿Enviar el recordatorio a ${r.tutor} (${telefonoBonito(celular10(ed.telefono))}) por WhatsApp?\n\nSale el mensaje que ves en la tarjeta.`)) return;
+  ocupado.value = true;
+  try {
+    await prepararAliaddo(r);
+    await registrarAliaddo(r, 'PLANTILLA');
+  } catch (e) {
+    alert(mensajeError(e));
+  } finally {
+    ocupado.value = false;
+  }
+}
+
+async function omitirAliaddo(r) {
+  if (!confirm(`¿Omitir el recordatorio de ${r.tutor}? No se le envía y sale de la lista hasta que vuelva a peluquería.`)) return;
+  ocupado.value = true;
+  try {
+    await registrarAliaddo(r, 'OMITIDO');
+  } catch (e) {
+    alert(mensajeError(e));
+  } finally {
+    ocupado.value = false;
+  }
 }
 
 // ── Ficha ──
