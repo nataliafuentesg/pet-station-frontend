@@ -107,10 +107,6 @@
           </div>
 
           <div class="flex flex-row flex-wrap md:flex-col gap-2 md:w-44 shrink-0">
-            <button v-if="r.plantillaLista" @click="enviarPlantillaAliaddo(r)" :disabled="ocupado || !listoAliaddo(r)"
-              class="flex-1 px-3 py-2.5 rounded-xl bg-[#152C77] text-white text-[9px] font-black uppercase tracking-widest disabled:opacity-40">
-              📤 Enviar automático
-            </button>
             <button @click="escribirAliaddo(r)" :disabled="ocupado || !listoAliaddo(r)"
               class="flex-1 px-3 py-2.5 rounded-xl bg-[#25D366] text-white text-[9px] font-black uppercase tracking-widest disabled:opacity-40">
               💬 Escribir por WhatsApp
@@ -515,20 +511,6 @@ async function escribirAliaddo(r) {
     }, 400);
   } catch (e) {
     ventana?.close();
-    alert(mensajeError(e));
-  } finally {
-    ocupado.value = false;
-  }
-}
-
-async function enviarPlantillaAliaddo(r) {
-  const ed = editables[r.clienteId];
-  if (!confirm(`¿Enviar el recordatorio a ${r.tutor} (${telefonoBonito(celular10(ed.telefono))}) por WhatsApp?\n\nSale el mensaje que ves en la tarjeta.`)) return;
-  ocupado.value = true;
-  try {
-    await prepararAliaddo(r);
-    await registrarAliaddo(r, 'PLANTILLA');
-  } catch (e) {
     alert(mensajeError(e));
   } finally {
     ocupado.value = false;
