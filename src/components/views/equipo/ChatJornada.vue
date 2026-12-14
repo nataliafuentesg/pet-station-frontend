@@ -1,0 +1,221 @@
+<template>
+  <section ref="raiz" class="bg-white rounded-[1.75rem] border border-[#E4E8F2] overflow-hidden scroll-mt-4">
+    <div class="px-5 pt-4 pb-3 border-b border-[#E4E8F2] flex items-center justify-between gap-3">
+      <div>
+        <h2 class="text-[15px] font-[900] text-[#152C77]">{{ enEntrega ? 'Entrega de turno' : 'Tu día con la IA' }}</h2>
+        <p class="text-[11px] text-[#5B6280]">Lo ves tú y la administración</p>
+      </div>
+    </div>
+
+    <div class="px-4 py-4 space-y-3 bg-[#F4F6FB]">
+      <p v-if="!mensajes.length && cargando" class="text-[12px] text-[#5B6280] text-center">Cargando…</p>
+
+      <template v-for="(m, n) in mensajes" :key="m.id">
+        <!-- Persona -->
+        <div v-if="m.autor === 'PERSONA'" class="flex justify-end">
+          <div class="max-w-[82%] bg-[#152C77] text-white rounded-[18px] rounded-br-[4px] px-3.5 py-2.5 text-[14px] leading-snug whitespace-pre-line break-words">
+            <span v-if="m.porVoz" class="flex items-center gap-1.5 text-[11px] font-bold text-[#C9D4F5] mb-1">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+              Nota de voz
+            </span>
+            {{ m.texto }}
+          </div>
+        </div>
+        <!-- IA -->
+        <div v-else class="flex gap-2.5 items-start max-w-[92%]">
+          <div class="w-8 h-8 shrink-0 rounded-full bg-[#152C77] text-white flex items-center justify-center text-[11px] font-[900]" aria-hidden="true">IA</div>
+          <div class="space-y-2 min-w-0">
+            <div class="rounded-[18px] rounded-tl-[4px] px-3.5 py-2.5 text-[14px] leading-relaxed whitespace-pre-line break-words border"
+              :class="m.tipo === 'CIERRE' ? 'bg-[#EEF8F2] border-[#BFE3CF] text-[#1B2240]' : 'bg-white border-[#E4E8F2] text-[#1B2240]'">
+              {{ m.texto }}
+            </div>
+            <div v-if="n === mensajes.length - 1 && m.opciones?.length && !enviando" class="flex flex-wrap gap-2">
+              <button v-for="o in m.opciones" :key="o" type="button" @click="enviar(o)"
+                class="min-h-[40px] px-3.5 rounded-full border-[1.5px] border-[#C3CBE0] bg-white text-[13px] font-semibold text-[#1B2240] active:bg-[#E8EDFA]">
+                {{ o }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <div v-if="enviando" class="flex gap-2.5 items-center">
+        <div class="w-8 h-8 shrink-0 rounded-full bg-[#152C77] text-white flex items-center justify-center text-[11px] font-[900]" aria-hidden="true">IA</div>
+        <span class="text-[13px] text-[#5B6280]">{{ grabacionEnviada ? 'Escuchando tu nota…' : 'Escribiendo…' }}</span>
+      </div>
+    </div>
+
+    <p v-if="error" class="px-5 pt-3 text-[12px] font-bold text-red-700">{{ error }}</p>
+
+    <div v-if="entrega === 'FIN'" class="px-4 pt-4">
+      <button type="button" @click="$emit('terminar')" :disabled="enviando"
+        class="w-full min-h-[52px] rounded-2xl bg-[#152C77] text-white text-[15px] font-[900] active:scale-[0.99] disabled:opacity-40">
+        Terminar mi jornada
+      </button>
+    </div>
+
+    <form @submit.prevent="enviar(texto)" class="p-4 flex gap-2.5 items-center">
+      <template v-if="!grabando">
+        <label for="chat-jornada" class="sr-only">Escríbele a la IA</label>
+        <input id="chat-jornada" v-model="texto" maxlength="1500" :disabled="enviando" autocomplete="off"
+          :placeholder="enEntrega ? 'Cuéntame tu día…' : 'Cuéntale algo a la IA…'"
+          class="flex-1 min-w-0 min-h-[46px] bg-[#F4F6FB] border border-[#D5DBEA] rounded-full px-4 text-base text-[#1B2240] outline-none focus:border-[#152C77] placeholder:text-[#8A90A8] disabled:opacity-60" />
+        <button v-if="texto.trim()" type="submit" :disabled="enviando" aria-label="Enviar"
+          class="w-[46px] h-[46px] shrink-0 rounded-full bg-[#152C77] text-white flex items-center justify-center disabled:opacity-40">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+        <button v-else-if="puedeGrabar" type="button" @click="grabar" :disabled="enviando" aria-label="Grabar nota de voz"
+          class="w-[46px] h-[46px] shrink-0 rounded-full bg-[#DE1F27] text-white flex items-center justify-center disabled:opacity-40">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+        </button>
+      </template>
+      <template v-else>
+        <button type="button" @click="cancelarGrabacion" aria-label="Cancelar nota de voz"
+          class="w-[46px] h-[46px] shrink-0 rounded-full bg-[#F4F6FB] border border-[#D5DBEA] text-[#5B6280] flex items-center justify-center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+        <div class="flex-1 min-h-[46px] flex items-center gap-2 px-4 rounded-full bg-[#FDECEC] text-[#B3141B] text-[14px] font-bold">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#DE1F27] animate-pulse"></span>
+          Grabando · {{ segundosGrabando }} s
+        </div>
+        <button type="button" @click="detenerYEnviar" aria-label="Enviar nota de voz"
+          class="w-[46px] h-[46px] shrink-0 rounded-full bg-[#152C77] text-white flex items-center justify-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+      </template>
+    </form>
+
+    <div v-if="enEntrega" class="px-4 pb-4 -mt-1 text-center">
+      <button type="button" @click="$emit('terminar')" :disabled="enviando"
+        class="text-[12px] font-semibold text-[#5B6280] underline disabled:opacity-40">Terminar sin entregar turno</button>
+    </div>
+  </section>
+</template>
+
+<script setup>
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
+import api from '@/api/axios'
+
+const emit = defineEmits(['marco', 'terminar'])
+
+const raiz = ref(null)
+const mensajes = ref([])
+const entrega = ref(null)
+const texto = ref('')
+const cargando = ref(false)
+const enviando = ref(false)
+const error = ref('')
+
+const enEntrega = computed(() => ['RELATO', 'SIGUIENTE', 'RUTINA'].includes(entrega.value))
+
+function aplicar(data) {
+  const antes = mensajes.value.length
+  mensajes.value = data?.mensajes || []
+  entrega.value = data?.entrega || null
+  // Si la IA marcó algo como hecho, que se actualicen las ideas
+  if (mensajes.value.slice(antes).some(m => m.autor === 'IA' && /Marqué como hecho/.test(m.texto || ''))) emit('marco')
+}
+
+async function cargar() {
+  cargando.value = true
+  try {
+    aplicar((await api.get('/jornada/chat')).data)
+  } catch (e) {
+    error.value = e.response?.data?.message || 'No se pudo cargar la conversación'
+  } finally {
+    cargando.value = false
+  }
+}
+
+async function llamar(fn) {
+  enviando.value = true
+  error.value = ''
+  try {
+    aplicar((await fn()).data)
+    return true
+  } catch (e) {
+    error.value = e.response?.data?.message || 'No se pudo enviar. Intenta de nuevo.'
+    return false
+  } finally {
+    enviando.value = false
+    grabacionEnviada.value = false
+  }
+}
+
+async function enviar(t) {
+  const limpio = (t || '').trim()
+  if (!limpio || enviando.value) return
+  const previo = texto.value
+  texto.value = ''
+  if (!(await llamar(() => api.post('/jornada/chat', { texto: limpio })))) texto.value = previo
+}
+
+async function entregarTurno() {
+  await llamar(() => api.post('/jornada/entrega'))
+  await nextTick()
+  raiz.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+// ── Notas de voz ──
+const puedeGrabar = typeof window !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined'
+const grabando = ref(false)
+const grabacionEnviada = ref(false)
+const segundosGrabando = ref(0)
+let grabador = null
+let partes = []
+let reloj = null
+let cancelada = false
+
+async function grabar() {
+  error.value = ''
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    const tipo = ['audio/webm', 'audio/mp4', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported?.(t)) || ''
+    grabador = tipo ? new MediaRecorder(stream, { mimeType: tipo }) : new MediaRecorder(stream)
+    partes = []
+    cancelada = false
+    grabador.ondataavailable = e => { if (e.data?.size) partes.push(e.data) }
+    grabador.onstop = () => {
+      stream.getTracks().forEach(t => t.stop())
+      clearInterval(reloj)
+      grabando.value = false
+      if (!cancelada) subirNota()
+    }
+    grabador.start()
+    grabando.value = true
+    segundosGrabando.value = 0
+    reloj = setInterval(() => {
+      segundosGrabando.value++
+      if (segundosGrabando.value >= 180) detenerYEnviar()
+    }, 1000)
+  } catch {
+    error.value = 'No se pudo usar el micrófono. Revisa el permiso del navegador o escríbelo.'
+  }
+}
+
+function detenerYEnviar() {
+  if (grabador?.state === 'recording') grabador.stop()
+}
+
+function cancelarGrabacion() {
+  cancelada = true
+  if (grabador?.state === 'recording') grabador.stop()
+}
+
+async function subirNota() {
+  if (!partes.length) return
+  const tipo = grabador?.mimeType || partes[0].type || 'audio/webm'
+  const ext = tipo.includes('mp4') ? 'mp4' : tipo.includes('ogg') ? 'ogg' : 'webm'
+  const form = new FormData()
+  form.append('audio', new Blob(partes, { type: tipo }), 'nota.' + ext)
+  grabacionEnviada.value = true
+  await llamar(() => api.post('/jornada/chat/voz', form, { headers: { 'Content-Type': 'multipart/form-data' } }))
+}
+
+onMounted(cargar)
+onUnmounted(() => {
+  clearInterval(reloj)
+  cancelarGrabacion()
+})
+defineExpose({ cargar, entregarTurno })
+</script>

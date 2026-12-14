@@ -3,7 +3,7 @@
     <div class="grid grid-cols-2 gap-2">
       <button v-for="e in ESPECIES" :key="e.id" type="button" @click="modelValue.especie = e.id"
         class="py-3 rounded-2xl font-black uppercase tracking-widest text-[11px] border transition-colors"
-        :class="(modelValue.especie || 'PERRO') === e.id ? 'bg-white text-black border-white' : 'bg-white/5 border-white/10 text-white/60'">
+        :class="(modelValue.especie || 'PERRO') === e.id ? 'bg-white text-black border-white' : 'bg-white border-[#E4E8F2] text-[#4A5170]'">
         {{ e.label }}
       </button>
     </div>
@@ -11,48 +11,48 @@
     <div class="grid grid-cols-3 gap-2">
       <button v-for="t in TIPOS" :key="t.id" type="button" @click="modelValue.tipo = t.id"
         class="py-3 rounded-2xl font-black uppercase tracking-widest text-[10px] border transition-colors"
-        :class="modelValue.tipo === t.id ? 'bg-blue-500 border-blue-500 text-white' : 'bg-white/5 border-white/10 text-white/60'">
+        :class="modelValue.tipo === t.id ? 'bg-blue-500 border-blue-500 text-white' : 'bg-white border-[#E4E8F2] text-[#4A5170]'">
         {{ t.label }}
       </button>
     </div>
 
     <div v-if="modelValue.tipo === 'HOTEL'" class="space-y-2">
-      <p class="text-[10px] font-black uppercase tracking-widest text-white/40">¿Cuántas noches se queda?</p>
+      <p class="text-[10px] font-black uppercase tracking-widest text-[#5B6280]">¿Cuántas noches se queda?</p>
       <div class="flex items-center gap-3">
         <button type="button" @click="noches = Math.max(1, (noches || 1) - 1)"
-          class="w-12 h-12 rounded-2xl bg-white/10 text-2xl font-black active:scale-95">−</button>
+          class="w-12 h-12 rounded-2xl bg-[#F4F6FB] text-2xl font-black active:scale-95">−</button>
         <p class="flex-1 text-center">
           <span class="text-3xl font-[1000] tabular-nums">{{ noches || '—' }}</span>
-          <span class="block text-[10px] text-white/40">{{ noches ? 'sale el ' + fechaCorta(modelValue.salidaEsperada) : 'sin definir' }}</span>
+          <span class="block text-[10px] text-[#5B6280]">{{ noches ? 'sale el ' + fechaCorta(modelValue.salidaEsperada) : 'sin definir' }}</span>
         </p>
         <button type="button" @click="noches = (noches || 0) + 1"
-          class="w-12 h-12 rounded-2xl bg-white/10 text-2xl font-black active:scale-95">+</button>
+          class="w-12 h-12 rounded-2xl bg-[#F4F6FB] text-2xl font-black active:scale-95">+</button>
       </div>
     </div>
 
     <!-- Comida: solo al corregir, opcional -->
     <details v-if="conComida && modelValue.tipo !== 'BANO'" class="space-y-2" :open="!!modelValue.comidaCantidad">
-      <summary class="text-[10px] font-black uppercase tracking-widest text-white/40 cursor-pointer">🍖 Comida que trajo (opcional)</summary>
+      <summary class="text-[10px] font-black uppercase tracking-widest text-[#5B6280] cursor-pointer">🍖 Comida que trajo (opcional)</summary>
       <div class="grid grid-cols-2 gap-2 pt-2">
         <button v-for="u in UNIDADES" :key="u.id" type="button" @click="modelValue.comidaUnidad = u.id"
           class="py-2 rounded-xl font-black uppercase tracking-widest text-[9px] border transition-colors"
-          :class="unidad === u.id ? 'bg-amber-500 border-amber-500 text-black' : 'bg-white/5 border-white/10 text-white/50'">
+          :class="unidad === u.id ? 'bg-amber-500 border-amber-500 text-black' : 'bg-white border-[#E4E8F2] text-[#4A5170]'">
           {{ u.label }}
         </button>
       </div>
       <div class="grid grid-cols-2 gap-2">
         <label class="space-y-1">
-          <span class="text-[9px] font-bold text-white/40">{{ unidad === 'GRAMOS' ? 'Gramos en total' : 'Porciones en total' }}</span>
+          <span class="text-[9px] font-bold text-[#5B6280]">{{ unidad === 'GRAMOS' ? 'Gramos en total' : 'Porciones en total' }}</span>
           <input v-model="modelValue.comidaCantidad" inputmode="decimal"
-            class="w-full bg-white/10 border border-white/10 rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-amber-500" />
+            class="w-full bg-[#F4F6FB] border border-[#E4E8F2] rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-amber-500" />
         </label>
         <label class="space-y-1">
-          <span class="text-[9px] font-bold text-white/40">Come al día</span>
+          <span class="text-[9px] font-bold text-[#5B6280]">Come al día</span>
           <input v-model="modelValue.comidaPorDia" inputmode="decimal"
-            class="w-full bg-white/10 border border-white/10 rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-amber-500" />
+            class="w-full bg-[#F4F6FB] border border-[#E4E8F2] rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-amber-500" />
         </label>
       </div>
-      <p v-if="calculo" class="text-[12px] font-bold" :class="calculo.alcanza ? 'text-green-300' : 'text-red-300'">{{ calculo.texto }}</p>
+      <p v-if="calculo" class="text-[12px] font-bold" :class="calculo.alcanza ? 'text-green-700' : 'text-red-700'">{{ calculo.texto }}</p>
     </details>
   </div>
 </template>

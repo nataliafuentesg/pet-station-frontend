@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-[#050505] px-4 pb-16 pt-8 text-white" style="padding-top: max(2rem, env(safe-area-inset-top))">
+  <div class="min-h-screen bg-[#F4F6FB] px-4 pb-16 pt-8 text-[#1B2240]" style="padding-top: max(2rem, env(safe-area-inset-top))">
 
     <!-- Login -->
     <div v-if="!logueado" class="flex flex-col items-center justify-center min-h-[80vh]">
@@ -7,22 +7,22 @@
         <div class="text-center mb-8">
           <p class="text-4xl mb-3">⏱️</p>
           <h1 class="text-2xl font-[1000] uppercase italic">Mi <span class="text-[#DE1F27]">Jornada</span></h1>
-          <p class="text-[10px] font-black uppercase text-white/30 tracking-widest mt-2">Pet Station · Equipo</p>
+          <p class="text-[10px] font-black uppercase text-[#5B6280] tracking-widest mt-2">Pet Station · Equipo</p>
         </div>
-        <form @submit.prevent="login" class="bg-white/5 rounded-[2rem] p-7 border border-white/10 space-y-4">
+        <form @submit.prevent="login" class="bg-white rounded-[2rem] p-7 border border-[#E4E8F2] space-y-4">
           <div class="space-y-1">
-            <label class="text-[9px] font-black uppercase text-white/40 tracking-widest ml-2">Usuario</label>
+            <label class="text-[9px] font-black uppercase text-[#5B6280] tracking-widest ml-2">Usuario</label>
             <input v-model="usuario" autocapitalize="none" autocomplete="username"
-              class="w-full bg-white/10 border border-white/10 rounded-2xl px-5 py-4 text-base font-bold outline-none focus:border-[#DE1F27]" />
+              class="w-full bg-[#F4F6FB] border border-[#E4E8F2] rounded-2xl px-5 py-4 text-base font-bold outline-none focus:border-[#DE1F27]" />
           </div>
           <div class="space-y-1">
-            <label class="text-[9px] font-black uppercase text-white/40 tracking-widest ml-2">Contraseña</label>
+            <label class="text-[9px] font-black uppercase text-[#5B6280] tracking-widest ml-2">Contraseña</label>
             <input v-model="password" type="password" autocomplete="current-password"
-              class="w-full bg-white/10 border border-white/10 rounded-2xl px-5 py-4 text-base font-bold outline-none focus:border-[#DE1F27]" />
+              class="w-full bg-[#F4F6FB] border border-[#E4E8F2] rounded-2xl px-5 py-4 text-base font-bold outline-none focus:border-[#DE1F27]" />
           </div>
           <p v-if="error" class="text-[11px] text-[#DE1F27] font-bold text-center">{{ error }}</p>
           <button type="submit" :disabled="!usuario || !password || cargando"
-            class="w-full bg-[#DE1F27] py-5 rounded-2xl font-[1000] uppercase tracking-widest text-[11px] active:scale-95 transition-all disabled:opacity-40">
+            class="w-full bg-[#DE1F27] py-5 rounded-2xl font-[1000] uppercase tracking-widest text-[11px] active:scale-95 transition-all disabled:opacity-40 text-white">
             {{ cargando ? 'Entrando...' : 'Entrar' }}
           </button>
         </form>
@@ -35,9 +35,9 @@
       <div class="flex items-center justify-between">
         <div>
           <h1 class="text-xl font-[1000] uppercase italic">Hola, <span class="text-[#DE1F27]">{{ estado?.nombre || '' }}</span></h1>
-          <p class="text-[9px] font-black uppercase text-white/30 tracking-widest">{{ fechaHoy }}</p>
+          <p class="text-[9px] font-black uppercase text-[#5B6280] tracking-widest">{{ fechaHoy }}</p>
         </div>
-        <button @click="logout" class="text-[9px] font-black uppercase text-white/30 hover:text-[#DE1F27]">Salir</button>
+        <button @click="logout" class="text-[9px] font-black uppercase text-[#5B6280] hover:text-[#DE1F27]">Salir</button>
       </div>
 
       <p v-if="mostrarAviso && error" class="text-[11px] text-[#DE1F27] font-bold text-center">{{ error }}</p>
@@ -46,7 +46,7 @@
 
       <template v-else>
       <!-- Jornada anterior que no cerró: se muestra una vez para que aprenda a cerrarla -->
-      <div v-if="estado?.cierreOlvidado" class="bg-amber-500/10 border border-amber-500/40 rounded-2xl p-4 space-y-3 text-[13px] leading-relaxed text-amber-100">
+      <div v-if="estado?.cierreOlvidado" class="bg-amber-500/10 border border-amber-500/40 rounded-2xl p-4 space-y-3 text-[13px] leading-relaxed text-amber-900">
         <p>
           <span v-if="estado.cierreOlvidado.porAdmin">⚠️ {{ diaCierre }} no cerraste tu jornada y la terminó la administración<span v-if="estado.cierreOlvidado.fin"> a las <b>{{ hora(estado.cierreOlvidado.fin) }}</b></span>.</span>
           <span v-else>⚠️ {{ diaCierre }} no cerraste tu jornada. Se cerró sola<span v-if="estado.cierreOlvidado.fin"> a las <b>{{ hora(estado.cierreOlvidado.fin) }}</b></span>, con tu última actividad en la app.</span>
@@ -60,25 +60,26 @@
 
       <!-- El almuerzo se terminó solo: desde ahí cuenta como tiempo sin tarea -->
       <div v-if="sesion?.estado === 'ACTIVA' && sesion.almuerzo?.automatico && !tareaActual"
-        class="bg-red-500/10 border border-red-500/40 rounded-2xl p-4 text-[13px] leading-relaxed text-red-100">
+        class="bg-red-500/10 border border-red-500/40 rounded-2xl p-4 text-[13px] leading-relaxed text-red-800">
         ⏰ Tu hora de almuerzo terminó a las <b>{{ hora(sesion.almuerzo.fin) }}</b> y no marcaste el regreso.
-        Desde entonces cuenta como <b>tiempo sin tarea</b>. Inicia lo que vas a hacer ahora.
+        <template v-if="conversado">Si ya volviste, sigue con tu día.</template>
+        <template v-else>Desde entonces cuenta como <b>tiempo sin tarea</b>. Inicia lo que vas a hacer ahora.</template>
       </div>
 
       <!-- Avisos -->
-      <div v-if="iosSinInstalar" class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 text-[12px] leading-relaxed text-amber-200">
+      <div v-if="iosSinInstalar" class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 text-[12px] leading-relaxed text-amber-800">
         <p class="font-black uppercase text-[10px] tracking-widest mb-1">Para recibir los avisos</p>
         Toca <b>Compartir</b> <span class="inline-block">⬆️</span> en Safari → <b>Agregar a inicio</b>, y abre "Mi Jornada" desde el ícono.
       </div>
       <button v-else-if="puedePedirPermiso && permiso !== 'granted'" @click="activarAvisos"
         class="w-full bg-blue-500/15 border border-blue-500/30 rounded-2xl p-4 text-left">
-        <p class="font-black uppercase text-[10px] tracking-widest text-blue-300">🔔 Activar avisos</p>
-        <p class="text-[12px] text-blue-200/70 mt-1">
-          {{ permiso === 'denied' ? 'Los avisos están bloqueados. Actívalos en los ajustes del navegador.' : 'Te avisaremos cada 15 minutos para preguntarte si ya terminaste.' }}
+        <p class="font-black uppercase text-[10px] tracking-widest text-blue-700">🔔 Activar avisos</p>
+        <p class="text-[12px] text-blue-800 mt-1">
+          {{ permiso === 'denied' ? 'Los avisos están bloqueados. Actívalos en los ajustes del navegador.' : (conversado ? 'Te avisaremos solo lo importante: el almuerzo y cuando cumplas tu jornada.' : 'Te avisaremos cada 15 minutos para preguntarte si ya terminaste.') }}
         </p>
       </button>
-      <p v-else-if="permiso === 'granted'" class="text-[10px] font-black uppercase tracking-widest text-green-400/70 text-center">🔔 Avisos activados</p>
-      <div v-else-if="!puedePedirPermiso" class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 text-[12px] leading-relaxed text-amber-200">
+      <p v-else-if="permiso === 'granted'" class="text-[10px] font-black uppercase tracking-widest text-green-700 text-center">🔔 Avisos activados</p>
+      <div v-else-if="!puedePedirPermiso" class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 text-[12px] leading-relaxed text-amber-800">
         <p class="font-black uppercase text-[10px] tracking-widest mb-1">Este navegador no permite avisos</p>
         Abre <b>petstationvet.com/equipo</b> directamente en <b>Chrome</b>. Si llegaste desde un enlace de WhatsApp, toca ⋮ y elige "Abrir en Chrome".
       </div>
@@ -88,23 +89,23 @@
       </div>
 
       <!-- Sin jornada -->
-      <div v-else-if="!sesion" class="bg-white/5 rounded-[2rem] p-8 border border-white/10 text-center space-y-5">
+      <div v-else-if="!sesion" class="bg-white rounded-[2rem] p-8 border border-[#E4E8F2] text-center space-y-5">
         <template v-if="yaTerminoHoy">
           <p class="text-5xl">🏁</p>
-          <p class="text-sm text-white/70">
-            Ya terminaste tu jornada de hoy<span v-if="estado.jornadaTerminadaHoy"> a las <b class="text-white">{{ hora(estado.jornadaTerminadaHoy) }}</b></span>.
+          <p class="text-sm text-[#1B2240]">
+            Ya terminaste tu jornada de hoy<span v-if="estado.jornadaTerminadaHoy"> a las <b class="text-[#1B2240]">{{ hora(estado.jornadaTerminadaHoy) }}</b></span>.
           </p>
-          <p class="text-[12px] text-white/40">¡Buen trabajo! Nos vemos mañana.</p>
+          <p class="text-[12px] text-[#5B6280]">¡Buen trabajo! Nos vemos mañana.</p>
           <button @click="iniciarJornada" :disabled="enviando"
-            class="w-full bg-white/5 border border-white/10 text-white/50 py-3 rounded-2xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
+            class="w-full bg-white border border-[#E4E8F2] text-[#4A5170] py-3 rounded-2xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
             Iniciar otra jornada hoy
           </button>
         </template>
         <template v-else>
           <p class="text-5xl">☀️</p>
-          <p class="text-sm text-white/60">Cuando llegues, inicia tu jornada.</p>
+          <p class="text-sm text-[#4A5170]">Cuando llegues, inicia tu jornada.</p>
           <button @click="iniciarJornada" :disabled="enviando"
-            class="w-full bg-[#DE1F27] py-5 rounded-2xl font-[1000] uppercase tracking-widest text-[12px] active:scale-95 transition-all disabled:opacity-40">
+            class="w-full bg-[#DE1F27] py-5 rounded-2xl font-[1000] uppercase tracking-widest text-[12px] active:scale-95 transition-all disabled:opacity-40 text-white">
             Iniciar jornada
           </button>
         </template>
@@ -112,51 +113,58 @@
 
       <template v-else>
         <!-- Resumen del día -->
-        <div class="grid grid-cols-3 gap-2">
-          <div class="bg-white/5 rounded-2xl p-3 text-center border border-white/10">
+        <div v-if="conversado" class="flex items-center justify-between gap-3 bg-white rounded-2xl px-4 py-3 border border-[#E4E8F2]">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full" :class="sesion.estado === 'ALMUERZO' ? 'bg-amber-500' : 'bg-[#1E9E61]'"></span>
+            <span class="text-[13px] font-semibold text-[#1B2240]">Entraste a las {{ hora(sesion.inicio) }}</span>
+          </div>
+          <span class="text-[13px] font-bold text-[#152C77] tabular-nums">{{ dur(segDia) }} <span class="font-semibold text-[#5B6280]">de {{ dur(sesion.segundosLimite || 28800) }}</span></span>
+        </div>
+        <div v-else class="grid grid-cols-3 gap-2">
+          <div class="bg-white rounded-2xl p-3 text-center border border-[#E4E8F2]">
             <p class="text-lg font-[1000] tabular-nums">{{ dur(segDia) }}</p>
-            <p class="text-[8px] font-black uppercase text-white/30 tracking-widest mt-1">de {{ dur(sesion.segundosLimite || 28800) }}</p>
+            <p class="text-[8px] font-black uppercase text-[#5B6280] tracking-widest mt-1">de {{ dur(sesion.segundosLimite || 28800) }}</p>
           </div>
           <div class="bg-green-500/10 rounded-2xl p-3 text-center border border-green-500/20">
-            <p class="text-lg font-[1000] text-green-400 tabular-nums">{{ dur(segTareas) }}</p>
-            <p class="text-[8px] font-black uppercase text-green-400/60 tracking-widest mt-1">En tareas</p>
+            <p class="text-lg font-[1000] text-green-700 tabular-nums">{{ dur(segTareas) }}</p>
+            <p class="text-[8px] font-black uppercase text-green-700 tracking-widest mt-1">En tareas</p>
           </div>
-          <div class="bg-white/5 rounded-2xl p-3 text-center border border-white/10">
+          <div class="bg-white rounded-2xl p-3 text-center border border-[#E4E8F2]">
             <p class="text-lg font-[1000] tabular-nums">{{ tareasTerminadas }}</p>
-            <p class="text-[8px] font-black uppercase text-white/30 tracking-widest mt-1">Terminadas</p>
+            <p class="text-[8px] font-black uppercase text-[#5B6280] tracking-widest mt-1">Terminadas</p>
           </div>
         </div>
 
         <!-- Horas extra -->
         <div v-if="enExtra" class="bg-purple-500/10 rounded-2xl p-4 border border-purple-500/30 space-y-3">
-          <p class="text-[10px] font-black uppercase tracking-widest text-purple-300">⏰ Horas extra · {{ dur(segExtra) }}</p>
-          <p v-if="sesion.motivoExtra && !editandoExtra" class="text-[12px] text-white/70">
-            Motivo: <b class="text-white">{{ sesion.motivoExtra }}</b>
-            <button @click="abrirMotivoExtra" class="ml-2 text-[10px] underline text-white/40">Cambiar</button>
+          <p class="text-[10px] font-black uppercase tracking-widest text-purple-700">⏰ Horas extra · {{ dur(segExtra) }}</p>
+          <p v-if="sesion.motivoExtra && !editandoExtra" class="text-[12px] text-[#1B2240]">
+            Motivo: <b class="text-[#1B2240]">{{ sesion.motivoExtra }}</b>
+            <button @click="abrirMotivoExtra" class="ml-2 text-[10px] underline text-[#5B6280]">Cambiar</button>
           </p>
           <template v-else>
-            <p class="text-[12px] text-white/60">Ya cumpliste tu jornada. ¿Por qué te quedas más tiempo?</p>
+            <p class="text-[12px] text-[#4A5170]">Ya cumpliste tu jornada. ¿Por qué te quedas más tiempo?</p>
             <div class="flex flex-wrap gap-2">
               <button v-for="m in MOTIVOS_EXTRA" :key="m" @click="motivoExtra = m"
                 class="text-[11px] font-bold rounded-full px-3 py-1.5 border"
-                :class="motivoExtra === m ? 'bg-purple-500 border-purple-500 text-white' : 'bg-white/5 border-white/10 text-white/70'">{{ m }}</button>
+                :class="motivoExtra === m ? 'bg-purple-500 border-purple-500 text-white' : 'bg-white border-[#E4E8F2] text-[#1B2240]'">{{ m }}</button>
             </div>
             <input v-model="motivoExtra" maxlength="500" placeholder="O escribe el motivo"
-              class="w-full bg-white/10 border border-white/10 rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-purple-500 placeholder:text-white/20" />
+              class="w-full bg-[#F4F6FB] border border-[#E4E8F2] rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-purple-500 placeholder:text-[#8A90A8]" />
             <button @click="guardarMotivoExtra" :disabled="!motivoExtra.trim() || enviando"
-              class="w-full bg-purple-500 py-3 rounded-2xl font-black uppercase tracking-widest text-[10px] disabled:opacity-40">Guardar motivo</button>
+              class="w-full bg-purple-500 py-3 rounded-2xl font-black uppercase tracking-widest text-[10px] disabled:opacity-40 text-white">Guardar motivo</button>
           </template>
         </div>
 
         <!-- Almuerzo -->
         <div v-if="sesion.estado === 'ALMUERZO'" class="bg-amber-500/10 rounded-[2rem] p-7 border border-amber-500/30 text-center space-y-4">
           <p class="text-5xl">🍽️</p>
-          <p class="text-[10px] font-black uppercase tracking-widest text-amber-300">En almuerzo</p>
+          <p class="text-[10px] font-black uppercase tracking-widest text-amber-800">En almuerzo</p>
           <p class="text-4xl font-[1000] tabular-nums">{{ reloj(segPausa) }}</p>
-          <p v-if="sesion.almuerzo?.limite" class="text-[12px] font-bold text-amber-200/80">
-            Tu almuerzo termina a las {{ hora(sesion.almuerzo.limite) }}: si no marcas que volviste, desde esa hora cuenta como tiempo sin tarea.
+          <p v-if="sesion.almuerzo?.limite" class="text-[12px] font-bold text-amber-800">
+            Tu almuerzo termina a las {{ hora(sesion.almuerzo.limite) }}<template v-if="!conversado">: si no marcas que volviste, desde esa hora cuenta como tiempo sin tarea</template>.
           </p>
-          <p v-if="tareaActual" class="text-[12px] text-white/50">Pausada: <b class="text-white/80">{{ tareaActual.descripcion }}</b></p>
+          <p v-if="tareaActual" class="text-[12px] text-[#4A5170]">Pausada: <b class="text-[#1B2240]">{{ tareaActual.descripcion }}</b></p>
           <button @click="volverAlmuerzo" :disabled="enviando"
             class="w-full bg-amber-500 text-black py-5 rounded-2xl font-[1000] uppercase tracking-widest text-[12px] active:scale-95 transition-all disabled:opacity-40">
             Ya volví
@@ -168,7 +176,7 @@
           :class="resaltarTarea ? 'ring-4 ring-green-400/70 shadow-[0_0_40px_rgba(74,222,128,0.35)]' : ''">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-            <p class="text-[10px] font-black uppercase tracking-widest text-green-300">Haciendo ahora</p>
+            <p class="text-[10px] font-black uppercase tracking-widest text-green-700">Haciendo ahora</p>
           </div>
           <p class="text-xl font-[1000] leading-tight break-words">{{ tareaActual.descripcion }}</p>
           <p class="text-5xl font-[1000] tabular-nums text-center py-2">{{ reloj(segTareaActual) }}</p>
@@ -176,129 +184,139 @@
             class="w-full bg-green-500 text-black py-5 rounded-2xl font-[1000] uppercase tracking-widest text-[12px] active:scale-95 transition-all disabled:opacity-40">
             ✅ Ya terminé
           </button>
-          <p v-if="tareaActual.segundosParaCheck != null" class="text-[10px] text-white/30 text-center">Te preguntaremos de nuevo en {{ Math.ceil(segParaCheck / 60) }} min</p>
-          <p v-if="tareaQueSeRetoma" class="text-[11px] text-white/50 text-center">Al terminar, retomas <b class="text-white/80">{{ tareaQueSeRetoma.descripcion }}</b></p>
+          <p v-if="tareaActual.segundosParaCheck != null" class="text-[10px] text-[#5B6280] text-center">Te preguntaremos de nuevo en {{ Math.ceil(segParaCheck / 60) }} min</p>
+          <p v-if="tareaQueSeRetoma" class="text-[11px] text-[#4A5170] text-center">Al terminar, retomas <b class="text-[#1B2240]">{{ tareaQueSeRetoma.descripcion }}</b></p>
         </div>
 
         <!-- Tareas interrumpidas (ej: por recibir un perro) -->
-        <div v-for="t in tareasEnEspera" :key="t.id" class="flex items-center justify-between gap-3 bg-white/5 rounded-2xl px-4 py-3 border border-white/10">
+        <div v-for="t in tareasEnEspera" :key="t.id" class="flex items-center justify-between gap-3 bg-white rounded-2xl px-4 py-3 border border-[#E4E8F2]">
           <div class="min-w-0">
-            <p class="text-[9px] font-black uppercase tracking-widest text-white/40">⏸ En espera · {{ dur(t.segundos) }}</p>
+            <p class="text-[9px] font-black uppercase tracking-widest text-[#5B6280]">⏸ En espera · {{ dur(t.segundos) }}</p>
             <p class="text-[13px] font-bold truncate">{{ t.descripcion }}</p>
           </div>
           <button @click="terminarEnEspera(t)" :disabled="enviando"
-            class="shrink-0 text-[9px] font-black uppercase tracking-widest text-white/40 bg-white/5 rounded-xl px-3 py-2 disabled:opacity-40">
+            class="shrink-0 text-[9px] font-black uppercase tracking-widest text-[#5B6280] bg-white rounded-xl px-3 py-2 disabled:opacity-40">
             Ya la terminé
           </button>
         </div>
 
         <!-- Nueva tarea -->
-        <div class="bg-white/5 rounded-[2rem] p-6 border border-white/10 space-y-4">
-          <p class="text-[10px] font-black uppercase tracking-widest text-white/40">
+        <div v-if="!conversado" class="bg-white rounded-[2rem] p-6 border border-[#E4E8F2] space-y-4">
+          <p class="text-[10px] font-black uppercase tracking-widest text-[#5B6280]">
             {{ sesion.estado === 'ALMUERZO' ? '¿Ya volviste? Empieza tu siguiente tarea' : tareaActual ? '¿Cambias de tarea?' : '¿Qué vas a hacer ahora?' }}
           </p>
           <textarea v-model="nuevaTarea" rows="2" maxlength="300" placeholder="Ej: Bañar a Toby, limpiar caniles, paseo grupo 2..."
-            class="w-full bg-white/10 border border-white/10 rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-[#DE1F27] resize-none placeholder:text-white/20"></textarea>
-          <div v-if="sugerenciasFiltradas.length" class="-mt-2 bg-white/5 rounded-2xl border border-white/10 divide-y divide-white/5 overflow-hidden">
+            class="w-full bg-[#F4F6FB] border border-[#E4E8F2] rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-[#DE1F27] resize-none placeholder:text-[#8A90A8]"></textarea>
+          <div v-if="sugerenciasFiltradas.length" class="-mt-2 bg-white rounded-2xl border border-[#E4E8F2] divide-y divide-[#EEF1F7] overflow-hidden">
             <button v-for="s in sugerenciasFiltradas" :key="s" @click="nuevaTarea = s"
-              class="w-full text-left text-[13px] font-bold px-4 py-2.5 text-white/80 active:bg-white/10">
+              class="w-full text-left text-[13px] font-bold px-4 py-2.5 text-[#1B2240] active:bg-[#E8EDFA]">
               {{ s }}
             </button>
           </div>
           <button @click="iniciarTarea" :disabled="!nuevaTarea.trim() || enviando"
-            class="w-full bg-[#DE1F27] py-5 rounded-2xl font-[1000] uppercase tracking-widest text-[12px] active:scale-95 transition-all disabled:opacity-40">
+            class="w-full bg-[#DE1F27] py-5 rounded-2xl font-[1000] uppercase tracking-widest text-[12px] active:scale-95 transition-all disabled:opacity-40 text-white">
             {{ tareaActual ? 'Terminar actual e iniciar esta' : 'Iniciar tarea' }}
           </button>
         </div>
 
+        <!-- Ideas sugeridas del día (Mi Jornada conversada) -->
+        <IdeasDelDia v-if="conversado" ref="ideasRef" />
+
         <!-- Guardería: entrada y salida de perros -->
-        <div v-if="guarderia" class="bg-white/5 rounded-[2rem] p-6 border border-white/10 space-y-4">
+        <div v-if="guarderia" class="bg-white rounded-[2rem] p-6 border border-[#E4E8F2] space-y-4">
           <template v-if="esperados.length">
-            <p class="text-[10px] font-black uppercase tracking-widest text-white/40">📋 Por llegar · {{ esperados.length }}</p>
+            <p class="text-[10px] font-black uppercase tracking-widest text-[#5B6280]">📋 Por llegar · {{ esperados.length }}</p>
             <div v-for="f in esperados" :key="f.formularioId" class="bg-blue-500/10 border border-blue-500/20 rounded-2xl p-3 space-y-3">
               <FichaFormato :formato="f" />
-              <p v-if="f.revisado" class="text-[11px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2">
+              <p v-if="f.revisado" class="text-[11px] font-bold text-emerald-700 bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2">
                 ✅ Ya revisado en el panel — solo falta tocar «Llegó» cuando entre
               </p>
-              <p v-if="f.fechaIngreso && f.fechaIngreso > hoyLocal" class="text-[10px] font-bold text-blue-300">📅 Viene el {{ fechaCorta(f.fechaIngreso) }}</p>
-              <p v-else-if="f.fechaIngreso && f.fechaIngreso < hoyLocal" class="text-[10px] font-bold text-amber-300">⏳ Debía llegar el {{ fechaCorta(f.fechaIngreso) }}</p>
+              <p v-if="f.fechaIngreso && f.fechaIngreso > hoyLocal" class="text-[10px] font-bold text-blue-700">📅 Viene el {{ fechaCorta(f.fechaIngreso) }}</p>
+              <p v-else-if="f.fechaIngreso && f.fechaIngreso < hoyLocal" class="text-[10px] font-bold text-amber-800">⏳ Debía llegar el {{ fechaCorta(f.fechaIngreso) }}</p>
               <div class="flex gap-2">
                 <button @click="recibirConFormato(f)" :disabled="enviando"
-                  class="flex-1 bg-blue-500 py-3 rounded-xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
+                  class="flex-1 bg-blue-500 py-3 rounded-xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40 text-white">
                   ✅ Llegó
                 </button>
                 <button @click="formatoNoVino(f)" :disabled="enviando"
-                  class="px-4 border border-white/15 text-white/60 py-3 rounded-xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
+                  class="px-4 border border-[#D5DBEA] text-[#4A5170] py-3 rounded-xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
                   🚫 No vino
                 </button>
               </div>
             </div>
-            <div class="border-t border-white/10"></div>
+            <div class="border-t border-[#E4E8F2]"></div>
           </template>
           <div class="flex items-center justify-between gap-3">
-            <p class="text-[10px] font-black uppercase tracking-widest text-white/40">🐾 Mascotas adentro · {{ guarderia.adentro.length }}</p>
+            <p class="text-[10px] font-black uppercase tracking-widest text-[#5B6280]">🐾 Mascotas adentro · {{ guarderia.adentro.length }}</p>
             <button @click="abrirRecepcion" :disabled="enviando"
               class="bg-blue-500 text-white px-4 py-2.5 rounded-xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
               ➕ Recibir
             </button>
           </div>
-          <p v-if="!guarderia.adentro.length" class="text-[12px] text-white/30">No hay mascotas registradas adentro.</p>
-          <div v-for="p in guarderia.adentro" :key="p.id" class="flex items-center justify-between gap-3 bg-white/5 rounded-xl px-4 py-3 border"
-            :class="p.comidaNoAlcanza || p.comidaPorAcabarse || p.salidaVencida ? 'border-red-500/50' : 'border-white/5'">
+          <p v-if="!guarderia.adentro.length" class="text-[12px] text-[#5B6280]">No hay mascotas registradas adentro.</p>
+          <div v-for="p in guarderia.adentro" :key="p.id" class="flex items-center justify-between gap-3 bg-white rounded-xl px-4 py-3 border"
+            :class="p.comidaNoAlcanza || p.comidaPorAcabarse || p.salidaVencida ? 'border-red-500/50' : 'border-[#EEF1F7]'">
             <FichaFormato v-if="p.formato" :formato="p.formato" miniatura />
             <button type="button" @click="abrirFicha(p)" class="min-w-0 text-left flex-1">
               <p class="text-[14px] font-bold truncate">
                 <template v-if="!p.formato?.conFoto">{{ p.especie === 'GATO' ? '🐈' : '🐕' }} </template>{{ p.perro }}
                 <span class="ml-1 text-[9px] font-black uppercase px-2 py-0.5 rounded-full align-middle"
-                  :class="{ HOTEL: 'bg-purple-500/20 text-purple-300', BANO: 'bg-cyan-500/20 text-cyan-300', DIA: 'bg-blue-500/20 text-blue-300' }[p.tipo]">
+                  :class="{ HOTEL: 'bg-purple-500/20 text-purple-700', BANO: 'bg-cyan-500/20 text-cyan-700', DIA: 'bg-blue-500/20 text-blue-700' }[p.tipo]">
                   {{ { HOTEL: 'Hotel', BANO: 'Baño', DIA: 'Pasa día' }[p.tipo] }}
                 </span>
               </p>
-              <p v-if="p.formato?.medicamentos || p.formato?.tratamiento" class="text-[10px] font-bold text-amber-300">💊 Toma medicamentos</p>
-              <p class="text-[10px] text-white/30">Entró {{ desde(p.entrada) }}<span v-if="p.recibidoPor"> · {{ p.recibidoPor }}</span></p>
-              <p v-if="p.salidaEsperada" class="text-[10px] font-bold" :class="p.salidaVencida ? 'text-red-300' : 'text-purple-300/80'">
+              <p v-if="p.formato?.medicamentos || p.formato?.tratamiento" class="text-[10px] font-bold text-amber-800">💊 Toma medicamentos</p>
+              <p class="text-[10px] text-[#5B6280]">Entró {{ desde(p.entrada) }}<span v-if="p.recibidoPor"> · {{ p.recibidoPor }}</span></p>
+              <p v-if="p.salidaEsperada" class="text-[10px] font-bold" :class="p.salidaVencida ? 'text-red-700' : 'text-purple-700'">
                 {{ p.salidaVencida ? '⚠️ Debía salir el' : 'Sale el' }} {{ fechaCorta(p.salidaEsperada) }}
               </p>
               <p v-if="p.diasComida != null" class="text-[10px] font-bold"
-                :class="p.comidaNoAlcanza || p.comidaPorAcabarse ? 'text-red-300' : 'text-amber-300/70'">
+                :class="p.comidaNoAlcanza || p.comidaPorAcabarse ? 'text-red-700' : 'text-amber-800'">
                 🍖 {{ textoComida(p) }}
               </p>
             </button>
             <button @click="entregar(p)" :disabled="enviando"
-              class="shrink-0 bg-white/10 px-3 py-2 rounded-xl font-black uppercase tracking-widest text-[9px] active:scale-95 disabled:opacity-40">
+              class="shrink-0 bg-[#F4F6FB] px-3 py-2 rounded-xl font-black uppercase tracking-widest text-[9px] active:scale-95 disabled:opacity-40">
               Entregado
             </button>
           </div>
         </div>
+
+        <!-- Chat con la IA y entrega de turno -->
+        <ChatJornada v-if="conversado" ref="chatRef" @marco="ideasRef?.cargar()" @terminar="cerrarJornada" />
 
         <p v-if="error" class="text-[11px] text-[#DE1F27] font-bold text-center">{{ error }}</p>
 
         <!-- Acciones de jornada -->
         <div v-if="sesion.estado === 'ACTIVA'" class="grid grid-cols-2 gap-3">
           <button v-if="!sesion.almorzo" @click="salirAlmuerzo" :disabled="enviando"
-            class="bg-amber-500/15 border border-amber-500/30 text-amber-300 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
+            class="bg-amber-500/15 border border-amber-500/30 text-amber-800 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
             🍽️ Salgo a almorzar
           </button>
-          <div v-else class="bg-white/5 border border-white/10 rounded-2xl py-3 px-2 text-center">
-            <p class="text-[9px] font-black uppercase tracking-widest text-white/30">🍽️ Almuerzo</p>
-            <p class="text-[11px] font-bold text-white/60 tabular-nums">{{ hora(sesion.almuerzo?.inicio) }} – {{ hora(sesion.almuerzo?.fin) }}</p>
+          <div v-else class="bg-white border border-[#E4E8F2] rounded-2xl py-3 px-2 text-center">
+            <p class="text-[9px] font-black uppercase tracking-widest text-[#5B6280]">🍽️ Almuerzo</p>
+            <p class="text-[11px] font-bold text-[#4A5170] tabular-nums">{{ hora(sesion.almuerzo?.inicio) }} – {{ hora(sesion.almuerzo?.fin) }}</p>
           </div>
-          <button @click="cerrarJornada" :disabled="enviando"
-            class="bg-white/5 border border-white/10 text-white/60 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
+          <button v-if="conversado" @click="entregarTurno" :disabled="enviando"
+            class="bg-[#152C77] text-white py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
+            🏁 Entregar turno
+          </button>
+          <button v-else @click="cerrarJornada" :disabled="enviando"
+            class="bg-white border border-[#E4E8F2] text-[#4A5170] py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
             🏁 Terminar jornada
           </button>
         </div>
 
         <!-- Tareas de hoy -->
-        <div v-if="tareasHoy.length" class="space-y-2">
-          <p class="text-[10px] font-black uppercase tracking-widest text-white/30 ml-1">Hoy</p>
-          <div v-for="t in tareasHoy" :key="t.id" class="flex items-center justify-between gap-3 bg-white/5 rounded-xl px-4 py-3 border border-white/5">
+        <div v-if="!conversado && tareasHoy.length" class="space-y-2">
+          <p class="text-[10px] font-black uppercase tracking-widest text-[#5B6280] ml-1">Hoy</p>
+          <div v-for="t in tareasHoy" :key="t.id" class="flex items-center justify-between gap-3 bg-white rounded-xl px-4 py-3 border border-[#EEF1F7]">
             <div class="min-w-0">
               <p class="text-[13px] font-bold truncate">{{ t.descripcion }}</p>
-              <p class="text-[10px] text-white/30">{{ hora(t.inicio) }}<span v-if="t.fin"> – {{ hora(t.fin) }}</span></p>
-              <p v-if="t.nota" class="text-[10px] text-amber-300/80 truncate">⚠️ {{ t.nota }}</p>
+              <p class="text-[10px] text-[#5B6280]">{{ hora(t.inicio) }}<span v-if="t.fin"> – {{ hora(t.fin) }}</span></p>
+              <p v-if="t.nota" class="text-[10px] text-amber-800 truncate">⚠️ {{ t.nota }}</p>
             </div>
-            <span class="text-[12px] font-black tabular-nums shrink-0" :class="t.estado === 'TERMINADA' ? 'text-white/60' : 'text-green-400'">
+            <span class="text-[12px] font-black tabular-nums shrink-0" :class="t.estado === 'TERMINADA' ? 'text-[#4A5170]' : 'text-green-700'">
               {{ dur(t.estado === 'EN_CURSO' ? segTareaActual : t.segundos) }}
             </span>
           </div>
@@ -306,7 +324,7 @@
       </template>
 
       <button v-if="logueado && estado && !mostrarAviso" @click="verAviso = true"
-        class="w-full text-[10px] font-bold text-white/25 underline pt-2">Aviso de uso y tratamiento de datos</button>
+        class="w-full text-[10px] font-bold text-[#5B6280] underline pt-2">Aviso de uso y tratamiento de datos</button>
       </template>
     </div>
 
@@ -323,14 +341,14 @@
     <!-- Mientras el celular afina la ubicación al marcar -->
     <Teleport to="body">
       <div v-if="ubicando" class="fixed inset-0 z-[9600] flex items-center justify-center p-6">
-        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
-        <div class="relative w-full max-w-xs bg-[#111] border border-white/10 rounded-[2rem] p-6 space-y-3 text-white text-center">
+        <div class="absolute inset-0 bg-[#1B2240]/40 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-xs bg-white border border-[#E4E8F2] rounded-[2rem] p-6 space-y-3 text-[#1B2240] text-center">
           <p class="text-4xl animate-pulse">📍</p>
           <p class="text-[15px] font-[1000] leading-tight">Confirmando tu ubicación…</p>
-          <p class="text-[12px] text-white/60 tabular-nums">
+          <p class="text-[12px] text-[#4A5170] tabular-nums">
             {{ ubicando.precision == null ? 'Buscando señal' : `Precisión: ${ubicando.precision} m` }}
           </p>
-          <p class="text-[10px] text-white/30">Solo se guarda este momento. Con el WiFi encendido es más rápido y más exacto.</p>
+          <p class="text-[10px] text-[#5B6280]">Solo se guarda este momento. Con el WiFi encendido es más rápido y más exacto.</p>
         </div>
       </div>
     </Teleport>
@@ -338,19 +356,19 @@
     <!-- Ir a peluquería: una sola pregunta, porque es el único flujo que no medimos -->
     <Teleport to="body">
       <div v-if="fueraArea" class="fixed inset-0 z-[9002] flex items-end sm:items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" @click="fueraArea = null"></div>
-        <div class="relative w-full max-w-sm bg-[#111] border border-white/10 rounded-[2rem] p-6 space-y-4 text-white">
-          <p class="text-[10px] font-black uppercase tracking-widest text-sky-300">✂️ Vas a ayudar en {{ fueraArea.nombre }}</p>
+        <div class="absolute inset-0 bg-[#1B2240]/40 backdrop-blur-sm" @click="fueraArea = null"></div>
+        <div class="relative w-full max-w-sm bg-white border border-[#E4E8F2] rounded-[2rem] p-6 space-y-4 text-[#1B2240]">
+          <p class="text-[10px] font-black uppercase tracking-widest text-sky-700">✂️ Vas a ayudar en {{ fueraArea.nombre }}</p>
           <p class="text-lg font-[1000] leading-tight">¿Qué pasó? ¿Por qué vas a ayudar allá?</p>
           <div class="flex flex-wrap gap-2">
             <button v-for="c in INICIOS_APOYO" :key="c" @click="fueraArea.texto = fueraArea.texto.trim() ? fueraArea.texto : c + ' '"
-              class="text-[11px] font-bold rounded-full px-3 py-1.5 border bg-white/5 border-white/10 text-white/70">{{ c }}…</button>
+              class="text-[11px] font-bold rounded-full px-3 py-1.5 border bg-white border-[#E4E8F2] text-[#1B2240]">{{ c }}…</button>
           </div>
           <textarea v-model="fueraArea.texto" rows="3" maxlength="500" placeholder="Ej: Hay 5 perros esperando y la peluquera me pidió ayuda con los baños."
-            class="w-full bg-white/10 border border-white/10 rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-sky-400 resize-none placeholder:text-white/20"></textarea>
-          <p v-if="fueraArea.texto.trim().length < 10" class="text-[10px] text-white/30">Con una frase basta 🙂</p>
+            class="w-full bg-[#F4F6FB] border border-[#E4E8F2] rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-sky-400 resize-none placeholder:text-[#8A90A8]"></textarea>
+          <p v-if="fueraArea.texto.trim().length < 10" class="text-[10px] text-[#5B6280]">Con una frase basta 🙂</p>
           <div class="grid grid-cols-2 gap-3">
-            <button @click="fueraArea = null" class="bg-white/10 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px]">Cancelar</button>
+            <button @click="fueraArea = null" class="bg-[#F4F6FB] py-4 rounded-2xl font-black uppercase tracking-widest text-[10px]">Cancelar</button>
             <button @click="continuarFueraArea" :disabled="fueraArea.texto.trim().length < 10 || enviando"
               class="bg-sky-500 text-black py-4 rounded-2xl font-[1000] uppercase tracking-widest text-[10px] disabled:opacity-40">Empezar</button>
           </div>
@@ -361,19 +379,19 @@
     <!-- Motivo para terminar la jornada sin completar sus horas -->
     <Teleport to="body">
       <div v-if="salida" class="fixed inset-0 z-[9002] flex items-end sm:items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" @click="salida = null"></div>
-        <div class="relative w-full max-w-sm bg-[#111] border border-white/10 rounded-[2rem] p-6 space-y-4 text-white">
-          <p class="text-[10px] font-black uppercase tracking-widest text-amber-300">⏳ Llevas {{ salida.llevas }} de {{ salida.de }} hoy</p>
+        <div class="absolute inset-0 bg-[#1B2240]/40 backdrop-blur-sm" @click="salida = null"></div>
+        <div class="relative w-full max-w-sm bg-white border border-[#E4E8F2] rounded-[2rem] p-6 space-y-4 text-[#1B2240]">
+          <p class="text-[10px] font-black uppercase tracking-widest text-amber-800">⏳ Llevas {{ salida.llevas }} de {{ salida.de }} hoy</p>
           <p class="text-lg font-[1000] leading-tight">¿Por qué te vas sin completar tu jornada?</p>
           <div class="flex flex-wrap gap-2">
             <button v-for="m in MOTIVOS_SALIDA" :key="m" @click="salida.texto = salida.texto.trim() ? salida.texto : m + ': '"
-              class="text-[11px] font-bold rounded-full px-3 py-1.5 border bg-white/5 border-white/10 text-white/70">{{ m }}</button>
+              class="text-[11px] font-bold rounded-full px-3 py-1.5 border bg-white border-[#E4E8F2] text-[#1B2240]">{{ m }}</button>
           </div>
           <textarea v-model="salida.texto" rows="3" maxlength="500" placeholder="Cuéntalo con detalle"
-            class="w-full bg-white/10 border border-white/10 rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-amber-400 resize-none placeholder:text-white/20"></textarea>
-          <p v-if="salida.texto.trim().length < 10" class="text-[10px] text-white/30">Escribe al menos una frase.</p>
+            class="w-full bg-[#F4F6FB] border border-[#E4E8F2] rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-amber-400 resize-none placeholder:text-[#8A90A8]"></textarea>
+          <p v-if="salida.texto.trim().length < 10" class="text-[10px] text-[#5B6280]">Escribe al menos una frase.</p>
           <div class="grid grid-cols-2 gap-3">
-            <button @click="salida = null" class="bg-white/10 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px]">Cancelar</button>
+            <button @click="salida = null" class="bg-[#F4F6FB] py-4 rounded-2xl font-black uppercase tracking-widest text-[10px]">Cancelar</button>
             <button @click="continuarSalida" :disabled="salida.texto.trim().length < 10 || enviando"
               class="bg-amber-500 text-black py-4 rounded-2xl font-[1000] uppercase tracking-widest text-[10px] disabled:opacity-40">Continuar</button>
           </div>
@@ -384,18 +402,18 @@
     <!-- Explicación de un rato largo sin tarea (no cambia las horas) -->
     <Teleport to="body">
       <div v-if="hueco" class="fixed inset-0 z-[9002] flex items-end sm:items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
-        <div class="relative w-full max-w-sm bg-[#111] border border-white/10 rounded-[2rem] p-6 space-y-4 text-white">
-          <p class="text-[10px] font-black uppercase tracking-widest text-red-300">⏸ {{ hueco.minutos ? dur(hueco.minutos * 60) : 'Más de 1 h' }} sin registrar ninguna tarea</p>
+        <div class="absolute inset-0 bg-[#1B2240]/40 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-sm bg-white border border-[#E4E8F2] rounded-[2rem] p-6 space-y-4 text-[#1B2240]">
+          <p class="text-[10px] font-black uppercase tracking-widest text-red-700">⏸ {{ hueco.minutos ? dur(hueco.minutos * 60) : 'Más de 1 h' }} sin registrar ninguna tarea</p>
           <p class="text-lg font-[1000] leading-tight">¿Qué estuviste haciendo<span v-if="hueco.desde"> desde las {{ hueco.desde }}</span>?</p>
-          <p class="text-[12px] text-white/50">Cuéntalo con detalle: qué hiciste, dónde y con quién. Esto no cambia tus horas, solo explica ese rato.</p>
+          <p class="text-[12px] text-[#4A5170]">Cuéntalo con detalle: qué hiciste, dónde y con quién. Esto no cambia tus horas, solo explica ese rato.</p>
           <textarea v-model="hueco.texto" rows="4" maxlength="1000" placeholder="Ej: Estuve atendiendo a un cliente en recepción y después ayudé a la Dra. a sostener un perro en consulta."
-            class="w-full bg-white/10 border border-white/10 rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-red-400 resize-none placeholder:text-white/20"></textarea>
-          <p v-if="hueco.texto.trim().length < 10" class="text-[10px] text-white/30">Escribe al menos una frase.</p>
+            class="w-full bg-[#F4F6FB] border border-[#E4E8F2] rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-red-400 resize-none placeholder:text-[#8A90A8]"></textarea>
+          <p v-if="hueco.texto.trim().length < 10" class="text-[10px] text-[#5B6280]">Escribe al menos una frase.</p>
           <div class="grid grid-cols-2 gap-3">
-            <button @click="hueco = null" class="bg-white/10 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px]">Cancelar</button>
+            <button @click="hueco = null" class="bg-[#F4F6FB] py-4 rounded-2xl font-black uppercase tracking-widest text-[10px]">Cancelar</button>
             <button @click="continuarHueco" :disabled="hueco.texto.trim().length < 10 || enviando"
-              class="bg-[#DE1F27] py-4 rounded-2xl font-[1000] uppercase tracking-widest text-[10px] disabled:opacity-40">Continuar</button>
+              class="bg-[#DE1F27] py-4 rounded-2xl font-[1000] uppercase tracking-widest text-[10px] disabled:opacity-40 text-white">Continuar</button>
           </div>
         </div>
       </div>
@@ -404,22 +422,22 @@
     <!-- Motivo de horas extra al terminar la jornada -->
     <Teleport to="body">
       <div v-if="cierreJornada" class="fixed inset-0 z-[9001] flex items-end sm:items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" @click="cierreJornada = false"></div>
-        <div class="relative w-full max-w-sm bg-[#111] border border-white/10 rounded-[2rem] p-6 space-y-4 text-white">
-          <p class="text-[10px] font-black uppercase tracking-widest text-purple-300">⏰ Hoy hiciste {{ dur(segExtra) }} extra</p>
+        <div class="absolute inset-0 bg-[#1B2240]/40 backdrop-blur-sm" @click="cierreJornada = false"></div>
+        <div class="relative w-full max-w-sm bg-white border border-[#E4E8F2] rounded-[2rem] p-6 space-y-4 text-[#1B2240]">
+          <p class="text-[10px] font-black uppercase tracking-widest text-purple-700">⏰ Hoy hiciste {{ dur(segExtra) }} extra</p>
           <p class="text-lg font-[1000] leading-tight">¿Por qué te quedaste más tiempo?</p>
           <div class="flex flex-wrap gap-2">
             <button v-for="m in MOTIVOS_EXTRA" :key="m" @click="motivoExtra = m"
               class="text-[11px] font-bold rounded-full px-3 py-1.5 border"
-              :class="motivoExtra === m ? 'bg-purple-500 border-purple-500 text-white' : 'bg-white/5 border-white/10 text-white/70'">{{ m }}</button>
+              :class="motivoExtra === m ? 'bg-purple-500 border-purple-500 text-white' : 'bg-white border-[#E4E8F2] text-[#1B2240]'">{{ m }}</button>
           </div>
           <input v-model="motivoExtra" maxlength="500" placeholder="O escribe el motivo"
-            class="w-full bg-white/10 border border-white/10 rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-purple-500 placeholder:text-white/20" />
-          <p v-if="error" class="text-[11px] text-red-300 font-bold">{{ error }}</p>
+            class="w-full bg-[#F4F6FB] border border-[#E4E8F2] rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-purple-500 placeholder:text-[#8A90A8]" />
+          <p v-if="error" class="text-[11px] text-red-700 font-bold">{{ error }}</p>
           <div class="grid grid-cols-2 gap-3">
-            <button @click="cierreJornada = false" class="bg-white/10 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px]">Cancelar</button>
+            <button @click="cierreJornada = false" class="bg-[#F4F6FB] py-4 rounded-2xl font-black uppercase tracking-widest text-[10px]">Cancelar</button>
             <button @click="cerrarConMotivo" :disabled="!motivoExtra.trim() || enviando"
-              class="bg-purple-500 py-4 rounded-2xl font-[1000] uppercase tracking-widest text-[10px] disabled:opacity-40">Terminar jornada</button>
+              class="bg-purple-500 py-4 rounded-2xl font-[1000] uppercase tracking-widest text-[10px] disabled:opacity-40 text-white">Terminar jornada</button>
           </div>
         </div>
       </div>
@@ -428,29 +446,29 @@
     <!-- Recibir un perro -->
     <Teleport to="body">
       <div v-if="recepcion" class="fixed inset-0 z-[9001] flex items-end sm:items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" @click="recepcion = null"></div>
-        <div class="relative w-full max-w-sm max-h-[92vh] overflow-y-auto bg-[#111] border border-white/10 rounded-[2rem] p-6 space-y-4 text-white">
+        <div class="absolute inset-0 bg-[#1B2240]/40 backdrop-blur-sm" @click="recepcion = null"></div>
+        <div class="relative w-full max-w-sm max-h-[92vh] overflow-y-auto bg-white border border-[#E4E8F2] rounded-[2rem] p-6 space-y-4 text-[#1B2240]">
           <p class="text-lg font-[1000] leading-tight">🐾 ¿Quién llegó?</p>
           <FichaFormato v-if="recepcion.formato" :formato="recepcion.formato" completa />
           <input v-model="recepcion.perro" maxlength="100" placeholder="Nombre de la mascota" autocapitalize="words"
-            class="w-full bg-white/10 border border-white/10 rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-blue-500 placeholder:text-white/20" />
+            class="w-full bg-[#F4F6FB] border border-[#E4E8F2] rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-blue-500 placeholder:text-[#8A90A8]" />
           <div v-if="perrosSugeridos.length && !recepcion.formato" class="flex flex-wrap gap-2">
             <button v-for="n in perrosSugeridos" :key="n" @click="recepcion.perro = n"
-              class="text-[11px] font-bold bg-white/5 border border-white/10 rounded-full px-3 py-1.5 text-white/70 active:bg-white/20">
+              class="text-[11px] font-bold bg-white border border-[#E4E8F2] rounded-full px-3 py-1.5 text-[#1B2240] active:bg-[#E8EDFA]">
               {{ n }}
             </button>
           </div>
           <PerroDatosForm :model-value="recepcion" />
           <RevisionIngreso v-if="recepcion.revision" v-model="recepcion.revision" />
-          <p v-if="recepcion.revision && !revisionCompleta(recepcion.revision)" class="text-[11px] text-white/40">
+          <p v-if="recepcion.revision && !revisionCompleta(recepcion.revision)" class="text-[11px] text-[#5B6280]">
             Marca cada punto de la revisión para recibirla.
           </p>
-          <p v-if="error" class="text-[11px] text-red-300 font-bold">{{ error }}</p>
-          <p v-if="tareaActual" class="text-[11px] text-white/40">"{{ tareaActual.descripcion }}" queda en espera y se retoma sola cuando termines la recepción.</p>
+          <p v-if="error" class="text-[11px] text-red-700 font-bold">{{ error }}</p>
+          <p v-if="tareaActual" class="text-[11px] text-[#5B6280]">"{{ tareaActual.descripcion }}" queda en espera y se retoma sola cuando termines la recepción.</p>
           <div class="grid grid-cols-2 gap-3">
-            <button @click="recepcion = null" class="bg-white/10 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px]">Cancelar</button>
+            <button @click="recepcion = null" class="bg-[#F4F6FB] py-4 rounded-2xl font-black uppercase tracking-widest text-[10px]">Cancelar</button>
             <button @click="confirmarRecepcion" :disabled="!recepcion.perro.trim() || enviando || (recepcion.revision && !revisionCompleta(recepcion.revision))"
-              class="bg-blue-500 py-4 rounded-2xl font-[1000] uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
+              class="bg-blue-500 py-4 rounded-2xl font-[1000] uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40 text-white">
               Empezar recepción
             </button>
           </div>
@@ -461,27 +479,27 @@
     <!-- Ficha del perro: corregir datos, agregar comida, anular -->
     <Teleport to="body">
       <div v-if="ficha" class="fixed inset-0 z-[9001] flex items-end sm:items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" @click="ficha = null"></div>
-        <div class="relative w-full max-w-sm max-h-[92vh] overflow-y-auto bg-[#111] border border-white/10 rounded-[2rem] p-6 space-y-4 text-white">
+        <div class="absolute inset-0 bg-[#1B2240]/40 backdrop-blur-sm" @click="ficha = null"></div>
+        <div class="relative w-full max-w-sm max-h-[92vh] overflow-y-auto bg-white border border-[#E4E8F2] rounded-[2rem] p-6 space-y-4 text-[#1B2240]">
           <div class="flex items-center justify-between gap-3">
             <p class="text-lg font-[1000] leading-tight">✏️ Corregir datos</p>
-            <button @click="ficha = null" class="w-8 h-8 flex items-center justify-center bg-white/10 rounded-lg text-white/50">✕</button>
+            <button @click="ficha = null" class="w-8 h-8 flex items-center justify-center bg-[#F4F6FB] rounded-lg text-[#4A5170]">✕</button>
           </div>
           <FichaFormato v-if="ficha.formato" :formato="ficha.formato" completa />
           <input v-model="ficha.datos.perro" maxlength="100" placeholder="Nombre de la mascota"
-            class="w-full bg-white/10 border border-white/10 rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-blue-500" />
+            class="w-full bg-[#F4F6FB] border border-[#E4E8F2] rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-blue-500" />
           <PerroDatosForm :model-value="ficha.datos" con-comida :dias-transcurridos="ficha.diasTranscurridos" :entrada="ficha.entrada" />
-          <p v-if="error" class="text-[11px] text-red-300 font-bold">{{ error }}</p>
+          <p v-if="error" class="text-[11px] text-red-700 font-bold">{{ error }}</p>
           <button @click="guardarFicha" :disabled="!ficha.datos.perro.trim() || enviando"
-            class="w-full bg-blue-500 py-4 rounded-2xl font-[1000] uppercase tracking-widest text-[11px] active:scale-95 disabled:opacity-40">
+            class="w-full bg-blue-500 py-4 rounded-2xl font-[1000] uppercase tracking-widest text-[11px] active:scale-95 disabled:opacity-40 text-white">
             Guardar cambios
           </button>
 
-          <div class="border-t border-white/10 pt-4 space-y-2">
-            <p class="text-[10px] font-black uppercase tracking-widest text-white/40">🍖 Le trajeron más comida</p>
+          <div class="border-t border-[#E4E8F2] pt-4 space-y-2">
+            <p class="text-[10px] font-black uppercase tracking-widest text-[#5B6280]">🍖 Le trajeron más comida</p>
             <div class="flex gap-2">
               <input v-model="ficha.masComida" inputmode="decimal" :placeholder="ficha.datos.comidaUnidad === 'GRAMOS' ? 'Gramos' : 'Porciones'"
-                class="flex-1 min-w-0 bg-white/10 border border-white/10 rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-amber-500 placeholder:text-white/20" />
+                class="flex-1 min-w-0 bg-[#F4F6FB] border border-[#E4E8F2] rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-amber-500 placeholder:text-[#8A90A8]" />
               <button @click="sumarComida" :disabled="!ficha.masComida || enviando"
                 class="bg-amber-500 text-black px-4 rounded-2xl font-black uppercase tracking-widest text-[10px] disabled:opacity-40">
                 Sumar
@@ -490,7 +508,7 @@
           </div>
 
           <button @click="anularPerro" :disabled="enviando"
-            class="w-full text-red-300/80 py-2 font-black uppercase tracking-widest text-[10px] disabled:opacity-40">
+            class="w-full text-red-700 py-2 font-black uppercase tracking-widest text-[10px] disabled:opacity-40">
             🗑 Anular registro (fue un error)
           </button>
         </div>
@@ -500,18 +518,18 @@
     <!-- Nota de imprevistos al cerrar una tarea -->
     <Teleport to="body">
       <div v-if="cierre && tareaActual" class="fixed inset-0 z-[9001] flex items-end sm:items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" @click="cierre = null"></div>
-        <div class="relative w-full max-w-sm bg-[#111] border border-white/10 rounded-[2rem] p-6 space-y-4 text-white">
+        <div class="absolute inset-0 bg-[#1B2240]/40 backdrop-blur-sm" @click="cierre = null"></div>
+        <div class="relative w-full max-w-sm bg-white border border-[#E4E8F2] rounded-[2rem] p-6 space-y-4 text-[#1B2240]">
           <div>
-            <p class="text-[10px] font-black uppercase tracking-widest text-white/40">Cerrando: {{ tareaActual.descripcion }} · {{ dur(segTareaActual) }}</p>
+            <p class="text-[10px] font-black uppercase tracking-widest text-[#5B6280]">Cerrando: {{ tareaActual.descripcion }} · {{ dur(segTareaActual) }}</p>
             <p v-if="conChecklist" class="text-lg font-[1000] leading-tight mt-1">¿Qué le hiciste a {{ tareaActual.recepcion }}?</p>
           </div>
           <div v-if="conChecklist" class="space-y-2">
             <button v-for="c in CHECKLIST" :key="c.id" @click="cierre.checklist[c.id] = !cierre.checklist[c.id]"
               class="w-full flex items-center gap-3 rounded-2xl px-4 py-3 border text-left text-[13px] font-bold transition-colors"
-              :class="cierre.checklist[c.id] ? 'bg-green-500/15 border-green-500/40 text-green-200' : 'bg-white/5 border-white/10 text-white/60'">
+              :class="cierre.checklist[c.id] ? 'bg-green-500/15 border-green-500/40 text-green-700' : 'bg-white border-[#E4E8F2] text-[#4A5170]'">
               <span class="w-5 h-5 rounded-md border flex items-center justify-center text-[12px]"
-                :class="cierre.checklist[c.id] ? 'bg-green-500 border-green-500 text-black' : 'border-white/30'">{{ cierre.checklist[c.id] ? '✓' : '' }}</span>
+                :class="cierre.checklist[c.id] ? 'bg-green-500 border-green-500 text-black' : 'border-[#C3CBE0]'">{{ cierre.checklist[c.id] ? '✓' : '' }}</span>
               {{ c.label }}
             </button>
           </div>
@@ -519,15 +537,15 @@
           <div class="flex flex-wrap gap-2">
             <button v-for="imp in IMPREVISTOS" :key="imp" @click="agregarImprevisto(imp)"
               class="text-[11px] font-bold rounded-full px-3 py-1.5 border transition-colors"
-              :class="cierre.nota.includes(imp) ? 'bg-amber-500 text-black border-amber-500' : 'bg-white/5 border-white/10 text-white/70'">
+              :class="cierre.nota.includes(imp) ? 'bg-amber-500 text-black border-amber-500' : 'bg-white border-[#E4E8F2] text-[#1B2240]'">
               {{ imp }}
             </button>
           </div>
           <textarea v-model="cierre.nota" rows="2" maxlength="500" placeholder="Cuéntanos qué pasó (opcional)"
-            class="w-full bg-white/10 border border-white/10 rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-amber-500 resize-none placeholder:text-white/20"></textarea>
+            class="w-full bg-[#F4F6FB] border border-[#E4E8F2] rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-amber-500 resize-none placeholder:text-[#8A90A8]"></textarea>
           <div class="grid grid-cols-2 gap-3">
             <button @click="confirmarCierre('')" :disabled="enviando"
-              class="bg-white/10 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
+              class="bg-[#F4F6FB] py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
               No, todo normal
             </button>
             <button @click="confirmarCierre(cierre.nota)" :disabled="!cierre.nota.trim() || enviando"
@@ -542,15 +560,15 @@
     <!-- Pregunta de los 15 minutos -->
     <Teleport to="body">
       <div v-if="mostrarCheck && tareaActual" class="fixed inset-0 z-[9000] flex items-end sm:items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
-        <div class="relative w-full max-w-sm bg-[#111] border border-white/10 rounded-[2rem] p-7 space-y-5 text-white">
+        <div class="absolute inset-0 bg-[#1B2240]/40 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-sm bg-white border border-[#E4E8F2] rounded-[2rem] p-7 space-y-5 text-[#1B2240]">
           <p class="text-4xl text-center">⏰</p>
-          <p class="text-center text-[11px] font-black uppercase tracking-widest text-white/40">¿Ya terminaste?</p>
+          <p class="text-center text-[11px] font-black uppercase tracking-widest text-[#5B6280]">¿Ya terminaste?</p>
           <p class="text-center text-lg font-[1000] leading-tight break-words">{{ tareaActual.descripcion }}</p>
-          <p class="text-center text-[12px] text-white/40">Llevas {{ dur(segTareaActual) }}</p>
+          <p class="text-center text-[12px] text-[#5B6280]">Llevas {{ dur(segTareaActual) }}</p>
           <div class="grid grid-cols-2 gap-3">
             <button @click="responderCheck(false)" :disabled="enviando"
-              class="bg-white/10 py-4 rounded-2xl font-black uppercase tracking-widest text-[11px] active:scale-95 disabled:opacity-40">
+              class="bg-[#F4F6FB] py-4 rounded-2xl font-black uppercase tracking-widest text-[11px] active:scale-95 disabled:opacity-40">
               Todavía no
             </button>
             <button @click="responderCheck(true)" :disabled="enviando"
@@ -574,6 +592,8 @@ import PerroDatosForm, { confirmarCambios } from './equipo/PerroDatosForm.vue'
 import FichaFormato from './equipo/FichaFormato.vue'
 import RevisionIngreso, { revisionVacia, revisionCompleta } from './equipo/RevisionIngreso.vue'
 import AvisoJornada from './equipo/AvisoJornada.vue'
+import IdeasDelDia from './equipo/IdeasDelDia.vue'
+import ChatJornada from './equipo/ChatJornada.vue'
 
 const ROLES_PERMITIDOS = ['ROLE_EMPLEADO', 'ROLE_VET', 'ROLE_ADMIN', 'ADMIN']
 
@@ -636,6 +656,13 @@ const iosSinInstalar = esIos && !instalada
 const puedePedirPermiso = typeof Notification !== 'undefined' && 'serviceWorker' in navigator
 
 const sesion = computed(() => estado.value?.sesion || null)
+// Mi Jornada conversada: ideas sugeridas + chat con la IA + entrega de turno (sin cronómetro por tarea)
+const conversado = computed(() => estado.value?.modo === 'conversado')
+const ideasRef = ref(null)
+const chatRef = ref(null)
+function entregarTurno() {
+  chatRef.value?.entregarTurno()
+}
 const diaCierre = computed(() => {
   const f = estado.value?.cierreOlvidado?.fecha
   if (!f) return ''

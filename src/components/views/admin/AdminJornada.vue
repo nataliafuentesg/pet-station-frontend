@@ -403,6 +403,7 @@
     <AdminJornadaDiaEquipo v-if="vista === 'dia'" />
     <AdminJornadaEquilibrio v-if="vista === 'equilibrio'" />
     <AdminJornadaMarcas v-if="vista === 'marcas'" />
+    <AdminJornadaConversaciones v-if="vista === 'conversaciones'" :solo-lectura="soloLectura" />
 
     <!-- RESUMEN DEL DÍA CON IA -->
     <div v-if="vista === 'ia'" class="flex gap-2">
@@ -817,13 +818,14 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Activity, ChartColumn, Dog, Clock, Scale, MapPin, Sparkles, Users, UserPlus, Eye, RefreshCw, Search } from 'lucide-vue-next'
+import { Activity, ChartColumn, Dog, Clock, Scale, MapPin, Sparkles, Users, UserPlus, Eye, RefreshCw, Search, MessageCircle } from 'lucide-vue-next'
 import api from '@/api/axios'
 import AdminJornadaDiaEquipo from './AdminJornadaDiaEquipo.vue'
 import FichaFormato from '../equipo/FichaFormato.vue'
 import PerroDatosForm, { confirmarCambios } from '../equipo/PerroDatosForm.vue'
 import AdminJornadaEquilibrio from './AdminJornadaEquilibrio.vue'
 import AdminJornadaMarcas from './AdminJornadaMarcas.vue'
+import AdminJornadaConversaciones from './AdminJornadaConversaciones.vue'
 
 const props = defineProps({
   // Administrador limitado: puede consultar todo pero no cambia el equipo ni genera resúmenes
@@ -831,6 +833,7 @@ const props = defineProps({
 })
 
 const vistas = [
+  { id: 'conversaciones', label: 'Conversaciones', icon: MessageCircle },
   { id: 'ahora', label: 'Ahora', icon: Activity },
   { id: 'reporte', label: 'Reporte', icon: ChartColumn },
   { id: 'guarderia', label: 'Guardería', icon: Dog },
