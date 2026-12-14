@@ -106,7 +106,7 @@ const cargando = ref(false)
 const enviando = ref(false)
 const error = ref('')
 
-const enEntrega = computed(() => ['RELATO', 'SIGUIENTE', 'RUTINA'].includes(entrega.value))
+const enEntrega = computed(() => ['RELATO', 'PERROS', 'SIGUIENTE', 'RUTINA'].includes(entrega.value))
 
 function aplicar(data) {
   const antes = mensajes.value.length
