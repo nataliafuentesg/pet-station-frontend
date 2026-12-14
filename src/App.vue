@@ -19,7 +19,7 @@
       <div class="max-w-[1800px] mx-auto flex items-center justify-between">
 
         <router-link to="/" class="text-xl md:text-3xl font-[1000] italic uppercase tracking-tighter shrink-0">
-          <span class="text-ps-red">PET</span><span class="dark:text-white text-ps-blue"> STATION</span>
+          <span class="text-ps-red relative inline-block"><NavidadGorro v-if="esNavidad" />PET</span><span class="dark:text-white text-ps-blue"> STATION</span>
         </router-link>
 
         <div
@@ -84,7 +84,10 @@
           </template>
         </div>
       </div>
+      <NavidadLuces v-if="esNavidad" />
     </nav>
+
+    <NavidadHuellitas v-if="esNavidad && !isAdminRoute" />
 
     <div v-if="!isAdminRoute && !keyboardOpen"
       class="lg:hidden fixed bottom-0 w-full bg-white/95 dark:bg-[#050505]/95 backdrop-blur-xl border-t border-slate-200 dark:border-white/10 z-[1000] px-2 pb-8 pt-3 flex items-end shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
@@ -199,12 +202,17 @@ import CartDrawer from './components/cart/CartDrawer.vue';
 import TheFooter from './components/TheFooter.vue';
 import WhatsappButton from './components/shared/WhatsappButton.vue';
 import CookieBanner from './components/shared/CookieBanner.vue';
+import NavidadGorro from './components/shared/navidad/NavidadGorro.vue';
+import NavidadLuces from './components/shared/navidad/NavidadLuces.vue';
+import NavidadHuellitas from './components/shared/navidad/NavidadHuellitas.vue';
+import { useNavidad } from '@/composables/useNavidad';
 import { useRoute } from 'vue-router';
 import { useTracking } from '@/composables/useTracking';
 
 
 const { trackLogin, trackRegistro } = useTracking();
 const route = useRoute();
+const { esNavidad } = useNavidad();
 // Rutas "fullscreen" sin nav/footer (paneles internos)
 const isAdminRoute = computed(() =>
   route.path.startsWith('/admin') || route.path.startsWith('/domiciliario') || route.path.startsWith('/equipo') || route.path.startsWith('/formularios')
