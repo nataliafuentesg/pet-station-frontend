@@ -128,6 +128,9 @@
         </select>
       </div>
 
+      <!-- Desde el 15-dic: lo que se marcó (sin cronómetro) -->
+      <AdminJornadaMarcasPeriodo v-if="hasta >= '2026-12-15'" :desde="desde" :hasta="hasta" :cargo="filtroCargo" />
+
       <div v-if="loadingResumen" class="py-16 text-center">
         <div class="w-8 h-8 border-4 border-[#DE1F27] border-t-transparent rounded-full animate-spin mx-auto"></div>
       </div>
@@ -826,6 +829,7 @@ import PerroDatosForm, { confirmarCambios } from '../equipo/PerroDatosForm.vue'
 import AdminJornadaEquilibrio from './AdminJornadaEquilibrio.vue'
 import AdminJornadaMarcas from './AdminJornadaMarcas.vue'
 import AdminJornadaConversaciones from './AdminJornadaConversaciones.vue'
+import AdminJornadaMarcasPeriodo from './AdminJornadaMarcasPeriodo.vue'
 
 const props = defineProps({
   // Administrador limitado: puede consultar todo pero no cambia el equipo ni genera resúmenes

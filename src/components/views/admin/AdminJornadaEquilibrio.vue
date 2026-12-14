@@ -18,6 +18,9 @@
       </select>
     </div>
 
+    <!-- Desde el 15-dic: quién marcó qué (sin cronómetro) -->
+    <AdminJornadaMarcasPeriodo v-if="hasta >= '2026-12-15'" equilibrio :desde="desde" :hasta="hasta" :cargo="CARGO_DE_AREA[area] || ''" />
+
     <div v-if="cargando" class="py-16 text-center space-y-3">
       <div class="w-8 h-8 border-4 border-[#DE1F27] border-t-transparent rounded-full animate-spin mx-auto"></div>
       <p class="text-xs font-semibold text-slate-400 dark:text-white/30">Leyendo {{ progreso }} de {{ totalDias }} días</p>
@@ -135,6 +138,7 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import api from '@/api/axios'
+import AdminJornadaMarcasPeriodo from './AdminJornadaMarcasPeriodo.vue'
 
 const AREAS = { GUARDERIA: 'Guardería', PELUQUERIA: 'Peluquería', VETERINARIA: 'Veterinaria', CAJA: 'Caja', DOMICILIOS: 'Domicilios', CONTABILIDAD: 'Contabilidad', GENERAL: 'General' }
 const COLOR = { PROPIA: 'bg-blue-600', PESADA: 'bg-blue-900', FUERA: 'bg-[#DE1F27]', SIN_TAREA: 'bg-slate-300 dark:bg-white/20' }
@@ -147,6 +151,7 @@ const preset = ref(7)
 const desde = ref('')
 const hasta = ref('')
 const area = ref('GUARDERIA')
+const CARGO_DE_AREA = { GUARDERIA: 'guarderia', VETERINARIA: 'veterinaria', CAJA: 'caja', DOMICILIOS: 'conductor', CONTABILIDAD: 'contabilidad' }
 const dias = ref([])
 const cargando = ref(false)
 const progreso = ref(0)

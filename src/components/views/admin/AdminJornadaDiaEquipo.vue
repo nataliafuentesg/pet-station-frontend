@@ -37,13 +37,18 @@
             </div>
             <div class="relative flex-1 h-9 rounded-lg bg-slate-50 dark:bg-white/5">
               <div v-for="h in horasEje" :key="h" class="absolute top-0 bottom-0 border-l border-slate-200/70 dark:border-white/5" :style="{ left: pos(h * 60) + '%' }"></div>
-              <button v-for="(it, i) in p.items" :key="i" @click="seleccion = { persona: p, it }"
+              <button v-for="(it, i) in p.items.filter(x => !esMarca(x) && !(marcado && x.tipo === 'SIN_TAREA'))" :key="i" @click="seleccion = { persona: p, it }"
                 class="absolute top-1 bottom-1 rounded-md overflow-hidden text-left px-1 transition-opacity hover:opacity-80"
                 :class="[claseBloque(it), it.fueraDeArea ? 'ring-2 ring-offset-1 ring-[#DE1F27] dark:ring-offset-slate-900' : '', seleccion?.it === it ? 'outline outline-2 outline-black dark:outline-white' : '']"
                 :style="{ left: pos(it.ini) + '%', width: Math.max(0.4, pos(it.fin) - pos(it.ini)) + '%' }"
                 :title="`${hora(it.inicio)}–${hora(it.fin)} · ${textoItem(it)}`">
                 <span class="block text-[9px] font-bold leading-tight truncate">{{ textoItem(it) }}</span>
               </button>
+              <!-- Tareas marcadas (sin duración): un punto a la hora en que se marcaron -->
+              <button v-for="(it, i) in p.items.filter(esMarca)" :key="'m' + i" @click="seleccion = { persona: p, it }"
+                class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-[#152C77] dark:bg-blue-300 border-2 border-white dark:border-slate-900 hover:scale-125 transition-transform"
+                :class="seleccion?.it === it ? 'ring-2 ring-[#DE1F27]' : ''"
+                :style="{ left: pos(it.ini) + '%' }" :title="`${hora(it.inicio)} · ${textoItem(it)}`" :aria-label="`${hora(it.inicio)} ${textoItem(it)}`"></button>
             </div>
           </div>
 
@@ -90,8 +95,13 @@
         </p>
       </div>
 
+      <p v-if="marcado" class="text-[12px] text-slate-500 dark:text-white/50 bg-white dark:bg-white/5 rounded-2xl border border-slate-100 dark:border-white/10 p-4">
+        Desde el 15 de diciembre las tareas se <b>marcan</b> en Mi Jornada, no se cronometran: cada punto es algo que la persona marcó o contó, a la hora en que lo hizo.
+        Lo que contaron está en la pestaña <b>Conversaciones</b>.
+      </p>
+
       <!-- Momentos en que un compañero de la misma área estaba en otra cosa -->
-      <div class="space-y-2">
+      <div v-if="!marcado" class="space-y-2">
         <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-white/50">🤝 Mientras uno trabajaba en su área, el compañero estaba en otra cosa</h3>
         <p v-if="!momentos.length" class="text-[11px] text-slate-400 dark:text-white/30 bg-white dark:bg-white/5 rounded-2xl border border-slate-100 dark:border-white/10 p-4">
           No hubo ratos de 10 minutos o más en que alguien estuviera en su área mientras su compañero del mismo cargo estaba en otra área o sin tarea.
@@ -116,7 +126,7 @@
       </div>
 
       <!-- Tiempo por área de cada persona -->
-      <div class="space-y-2">
+      <div v-if="!marcado" class="space-y-2">
         <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-white/50">Tiempo por área</h3>
         <div class="bg-white dark:bg-white/5 rounded-2xl border border-slate-100 dark:border-white/10 divide-y divide-slate-100 dark:divide-white/5">
           <div v-for="p in visibles" :key="p.tutorId" class="px-4 py-3 space-y-1.5">
@@ -158,6 +168,9 @@ const inputClass = 'bg-white dark:bg-white/5 border border-slate-200 dark:border
 const MIN_MOMENTO = 10
 
 const fecha = ref(fechaLocal(new Date()))
+// Desde el 15-dic Mi Jornada marca tareas sin cronómetro: no hay "sin tarea" ni tiempo por área
+const marcado = computed(() => fecha.value >= '2026-12-15')
+const esMarca = it => it.tipo === 'TAREA' && it.inicio && it.inicio === it.fin
 const filtroCargo = ref('')
 const personas = ref([])
 const horasGuarderia = ref([])
