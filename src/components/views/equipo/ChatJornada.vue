@@ -7,7 +7,7 @@
       </div>
     </div>
 
-    <div class="px-4 py-4 space-y-3 bg-[#F4F6FB]">
+    <div ref="lista" class="px-4 py-4 space-y-3 bg-[#F4F6FB] max-h-[55vh] overflow-y-auto overscroll-contain">
       <p v-if="!mensajes.length && cargando" class="text-[12px] text-[#5B6280] text-center">Cargando…</p>
 
       <template v-for="(m, n) in mensajes" :key="m.id">
@@ -85,20 +85,17 @@
       </template>
     </form>
 
-    <div v-if="enEntrega" class="px-4 pb-4 -mt-1 text-center">
-      <button type="button" @click="$emit('terminar')" :disabled="enviando"
-        class="text-[12px] font-semibold text-[#5B6280] underline disabled:opacity-40">Terminar sin entregar turno</button>
-    </div>
   </section>
 </template>
 
 <script setup>
-import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
+import { ref, computed, nextTick, watch, onMounted, onUnmounted } from 'vue'
 import api from '@/api/axios'
 
 const emit = defineEmits(['marco', 'terminar'])
 
 const raiz = ref(null)
+const lista = ref(null)
 const mensajes = ref([])
 const entrega = ref(null)
 const texto = ref('')
@@ -114,7 +111,12 @@ function aplicar(data) {
   entrega.value = data?.entrega || null
   // Si la IA marcó algo como hecho, que se actualicen las ideas
   if (mensajes.value.slice(antes).some(m => m.autor === 'IA' && /Marqué como hecho/.test(m.texto || ''))) emit('marco')
+  // El chat queda arriba con alto fijo: siempre mostrar lo último
+  nextTick(() => { if (lista.value) lista.value.scrollTop = lista.value.scrollHeight })
 }
+
+// Al enviar, que se vea el "Escribiendo…"
+watch(enviando, v => { if (v) nextTick(() => { if (lista.value) lista.value.scrollTop = lista.value.scrollHeight }) })
 
 async function cargar() {
   cargando.value = true

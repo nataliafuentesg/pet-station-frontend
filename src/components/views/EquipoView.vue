@@ -219,6 +219,9 @@
           </button>
         </div>
 
+        <!-- Chat con la IA y entrega de turno -->
+        <ChatJornada v-if="conversado" ref="chatRef" @marco="ideasRef?.cargar()" @terminar="cerrarJornada" />
+
         <!-- Ideas sugeridas del día (Mi Jornada conversada) -->
         <IdeasDelDia v-if="conversado" ref="ideasRef" />
 
@@ -282,8 +285,6 @@
           </div>
         </div>
 
-        <!-- Chat con la IA y entrega de turno -->
-        <ChatJornada v-if="conversado" ref="chatRef" @marco="ideasRef?.cargar()" @terminar="cerrarJornada" />
 
         <p v-if="error" class="text-[11px] text-[#DE1F27] font-bold text-center">{{ error }}</p>
 
