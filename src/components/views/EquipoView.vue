@@ -205,7 +205,7 @@
           <p class="text-[10px] font-black uppercase tracking-widest text-[#5B6280]">
             {{ sesion.estado === 'ALMUERZO' ? '¿Ya volviste? Empieza tu siguiente tarea' : tareaActual ? '¿Cambias de tarea?' : '¿Qué vas a hacer ahora?' }}
           </p>
-          <textarea v-model="nuevaTarea" rows="2" maxlength="300" placeholder="Ej: Bañar a Toby, limpiar caniles, paseo grupo 2..."
+          <textarea v-model="nuevaTarea" rows="2" maxlength="300" placeholder="Ej: Bañar a Toby, limpiar caniles..."
             class="w-full bg-[#F4F6FB] border border-[#E4E8F2] rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-[#DE1F27] resize-none placeholder:text-[#8A90A8]"></textarea>
           <div v-if="sugerenciasFiltradas.length" class="-mt-2 bg-white rounded-2xl border border-[#E4E8F2] divide-y divide-[#EEF1F7] overflow-hidden">
             <button v-for="s in sugerenciasFiltradas" :key="s" @click="nuevaTarea = s"
