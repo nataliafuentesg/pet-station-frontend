@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-[#F4F6FB] px-4 pb-16 pt-8 text-[#1B2240]" style="padding-top: max(2rem, env(safe-area-inset-top))">
+  <div class="min-h-screen bg-[#F4F6FB] px-4 pb-16 pt-8 text-[#1B2240]" style="padding-top: calc(env(safe-area-inset-top) + 1.75rem)">
 
     <!-- Login -->
     <div v-if="!logueado" class="flex flex-col items-center justify-center min-h-[80vh]">
@@ -93,7 +93,7 @@
         <template v-if="yaTerminoHoy">
           <p class="text-5xl">🏁</p>
           <p class="text-sm text-[#1B2240]">
-            Ya terminaste tu jornada de hoy<span v-if="estado.jornadaTerminadaHoy"> a las <b class="text-[#1B2240]">{{ hora(estado.jornadaTerminadaHoy) }}</b></span>.
+            Ya terminaste tu jornada de hoy<span v-if="estado.jornadaTerminadaHoy"> a las <b class="text-[#1B2240]">{{ hora(estado.jornadaTerminadaHoy) }}</b></span>
           </p>
           <p class="text-[12px] text-[#5B6280]">¡Buen trabajo! Nos vemos mañana.</p>
           <button @click="iniciarJornada" :disabled="enviando"

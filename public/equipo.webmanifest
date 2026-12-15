@@ -4,8 +4,8 @@
   "start_url": "/equipo",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#050505",
-  "theme_color": "#050505",
+  "background_color": "#F4F6FB",
+  "theme_color": "#F4F6FB",
   "icons": [
     { "src": "/images/logo-pet-station.png", "sizes": "800x800", "type": "image/png", "purpose": "any" }
   ]
