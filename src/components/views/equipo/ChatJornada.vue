@@ -3,8 +3,15 @@
     <div class="px-5 pt-4 pb-3 border-b border-[#E4E8F2] flex items-center justify-between gap-3">
       <div>
         <h2 class="text-[15px] font-[900] text-[#152C77]">{{ enEntrega ? 'Entrega de turno' : 'Tu día con la IA' }}</h2>
-        <p class="text-[11px] text-[#5B6280]">Lo ves tú y la administración</p>
+        <p class="text-[11px] text-[#5B6280]">{{ enEntrega ? 'Respóndeme para seguir · paso ' + pasoEntrega.n + ' de 3' : 'Lo ves tú y la administración' }}</p>
       </div>
+    </div>
+    <!-- Avance de la entrega: que se entienda que la conversación sigue hasta cerrar -->
+    <div v-if="enEntrega" class="px-5 py-2.5 border-b border-[#E4E8F2] bg-white">
+      <div class="flex gap-1.5" aria-hidden="true">
+        <span v-for="i in 3" :key="i" class="h-1.5 flex-1 rounded-full" :class="i <= pasoEntrega.n ? 'bg-[#152C77]' : 'bg-[#E4E8F2]'"></span>
+      </div>
+      <p class="mt-1.5 text-[12px] font-semibold text-[#1B2240]">{{ pasoEntrega.texto }}</p>
     </div>
 
     <div ref="lista" class="px-4 py-4 space-y-3 bg-[#F4F6FB] max-h-[55vh] overflow-y-auto overscroll-contain">
@@ -107,12 +114,48 @@ const cargando = ref(false)
 const enviando = ref(false)
 const error = ref('')
 
+const PASOS_ENTREGA = {
+  RELATO: { n: 1, texto: 'Cuéntame todo lo que hiciste hoy' },
+  PERROS: { n: 2, texto: 'Los perros que debían irse' },
+  SIGUIENTE: { n: 2, texto: 'Lo que debe saber el siguiente turno' },
+  RUTINA: { n: 3, texto: 'Una última pregunta y terminas' },
+}
+const pasoEntrega = computed(() => PASOS_ENTREGA[entrega.value] || { n: 1, texto: '' })
+
+// Sonido corto (y vibración en Android) cuando responde la IA, como en un chat normal
+let audioCtx = null
+function prepararSonido() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)()
+    if (audioCtx.state === 'suspended') audioCtx.resume()
+  } catch { audioCtx = null }
+}
+function sonar() {
+  try { navigator.vibrate?.(60) } catch { /* sin vibración */ }
+  if (!audioCtx) return
+  const t = audioCtx.currentTime
+  ;[[880, 0], [1320, 0.09]].forEach(([f, d]) => {
+    const o = audioCtx.createOscillator()
+    const g = audioCtx.createGain()
+    o.type = 'sine'
+    o.frequency.value = f
+    g.gain.setValueAtTime(0.0001, t + d)
+    g.gain.exponentialRampToValueAtTime(0.18, t + d + 0.02)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.16)
+    o.connect(g).connect(audioCtx.destination)
+    o.start(t + d)
+    o.stop(t + d + 0.18)
+  })
+}
+
 const enEntrega = computed(() => ['RELATO', 'PERROS', 'SIGUIENTE', 'RUTINA'].includes(entrega.value))
 
 function aplicar(data) {
   const antes = mensajes.value.length
   mensajes.value = data?.mensajes || []
   entrega.value = data?.entrega || null
+  // Mensaje nuevo de la IA (no al abrir la app): que suene
+  if (antes > 0 && mensajes.value.slice(antes).some(m => m.autor === 'IA')) sonar()
   // Si la IA marcó algo como hecho, que se actualicen las ideas
   if (mensajes.value.slice(antes).some(m => m.autor === 'IA' && /Marqué como hecho/.test(m.texto || ''))) emit('marco')
   // El chat queda arriba con alto fijo: siempre mostrar lo último
@@ -134,6 +177,7 @@ async function cargar() {
 }
 
 async function llamar(fn) {
+  prepararSonido()
   enviando.value = true
   error.value = ''
   try {
