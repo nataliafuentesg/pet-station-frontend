@@ -54,12 +54,16 @@
       </button>
     </div>
 
-    <form @submit.prevent="enviar(texto)" class="p-4 flex gap-2.5 items-center">
+    <p v-if="deVoz && !grabando" class="px-5 pt-3 text-[12px] font-semibold text-[#152C77]">
+      🎤 Revisa lo que entendí y corrige si hace falta. Luego toca enviar.
+    </p>
+    <form @submit.prevent="enviar(texto, deVoz)" class="p-4 flex gap-2.5 items-end">
       <template v-if="!grabando">
         <label for="chat-jornada" class="sr-only">Escríbele a la IA</label>
-        <input id="chat-jornada" v-model="texto" maxlength="1500" :disabled="enviando" autocomplete="off"
+        <textarea id="chat-jornada" v-model="texto" maxlength="1500" :disabled="enviando" autocomplete="off" :rows="filas"
           :placeholder="enEntrega ? 'Cuéntame tu día…' : 'Cuéntale algo a la IA…'"
-          class="flex-1 min-w-0 min-h-[46px] bg-[#F4F6FB] border border-[#D5DBEA] rounded-full px-4 text-base text-[#1B2240] outline-none focus:border-[#152C77] placeholder:text-[#8A90A8] disabled:opacity-60" />
+          class="flex-1 min-w-0 min-h-[46px] bg-[#F4F6FB] border rounded-[23px] px-4 py-[11px] text-base leading-snug text-[#1B2240] outline-none focus:border-[#152C77] placeholder:text-[#8A90A8] disabled:opacity-60 resize-none"
+          :class="deVoz ? 'border-[#152C77]' : 'border-[#D5DBEA]'"></textarea>
         <button v-if="texto.trim()" type="submit" :disabled="enviando" aria-label="Enviar"
           class="w-[46px] h-[46px] shrink-0 rounded-full bg-[#152C77] text-white flex items-center justify-center disabled:opacity-40">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -144,12 +148,24 @@ async function llamar(fn) {
   }
 }
 
-async function enviar(t) {
+// La caja crece con el texto (las notas de voz suelen ser largas)
+const filas = computed(() => {
+  const t = texto.value || ''
+  if (!t) return 1
+  return Math.min(6, Math.max(t.split('\n').length, Math.ceil(t.length / 34)))
+})
+// El texto de la caja vino de una nota de voz (para marcarlo así al enviarlo)
+const deVoz = ref(false)
+watch(texto, v => { if (!v?.trim()) deVoz.value = false })
+
+async function enviar(t, porVoz = false) {
   const limpio = (t || '').trim()
   if (!limpio || enviando.value) return
   const previo = texto.value
-  texto.value = ''
-  if (!(await llamar(() => api.post('/jornada/chat', { texto: limpio })))) texto.value = previo
+  const previoVoz = deVoz.value
+  if (t === texto.value) { texto.value = ''; deVoz.value = false }
+  const ok = await llamar(() => api.post('/jornada/chat', { texto: limpio, porVoz: porVoz ? 'true' : 'false' }))
+  if (!ok && t === previo) { texto.value = previo; deVoz.value = previoVoz }
 }
 
 async function entregarTurno() {
@@ -210,8 +226,23 @@ async function subirNota() {
   const ext = tipo.includes('mp4') ? 'mp4' : tipo.includes('ogg') ? 'ogg' : 'webm'
   const form = new FormData()
   form.append('audio', new Blob(partes, { type: tipo }), 'nota.' + ext)
+  // Solo se pasa a texto: queda en la caja para que la persona lo revise antes de enviarlo
   grabacionEnviada.value = true
-  await llamar(() => api.post('/jornada/chat/voz', form, { headers: { 'Content-Type': 'multipart/form-data' } }))
+  enviando.value = true
+  error.value = ''
+  try {
+    const { data } = await api.post('/jornada/chat/transcribir', form, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 90000 })
+    const nuevo = (data?.texto || '').trim()
+    if (nuevo) {
+      texto.value = texto.value.trim() ? texto.value.trim() + ' ' + nuevo : nuevo
+      deVoz.value = true
+    }
+  } catch (e) {
+    error.value = e.response?.data?.message || 'No pude escuchar la nota de voz. Intenta de nuevo o escríbelo.'
+  } finally {
+    enviando.value = false
+    grabacionEnviada.value = false
+  }
 }
 
 onMounted(cargar)
