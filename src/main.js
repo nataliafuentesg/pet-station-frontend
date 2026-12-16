@@ -18,4 +18,5 @@ app.use(router)
 // Cargar config global del servidor antes de montar
 import { useConfigStore } from './stores/configStore';
 const configStore = useConfigStore();
-configStore.cargarConfig().finally(() => app.mount('#app'));
+// Esperar la primera ruta evita que una página ya armada (como /servicios/ortopedia) parpadee en blanco al montar
+Promise.allSettled([configStore.cargarConfig(), router.isReady()]).then(() => app.mount('#app'));
