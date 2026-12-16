@@ -49,13 +49,13 @@
         </button>
         <div v-if="verCarga" class="mt-4 grid gap-3 md:grid-cols-2">
           <label class="block rounded-2xl border border-dashed border-slate-300 dark:border-white/20 p-4 cursor-pointer hover:border-[#152C77]/50">
-            <span class="block text-[11px] font-black dark:text-white">1. Reporte de venta detallado</span>
-            <span class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1">El de Aliaddo de la semana pasada (lunes a domingo), en Excel.</span>
+            <span class="block text-[11px] font-black dark:text-white">1. Facturas de venta detalladas</span>
+            <span class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1">El Excel de facturas detalladas de Aliaddo de la semana pasada (lunes a domingo). Se toman solo las de peluquería.</span>
             <input type="file" accept=".xlsx" class="hidden" :disabled="subiendo" @change="subir($event, 'ventas')" />
           </label>
           <label class="block rounded-2xl border border-dashed border-slate-300 dark:border-white/20 p-4 cursor-pointer hover:border-[#152C77]/50">
             <span class="block text-[11px] font-black dark:text-white">Directorio de clientes</span>
-            <span class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1">Solo cuando hay clientes nuevos (si el reporte dice que alguno no está en el directorio). Súbalo antes del reporte.</span>
+            <span class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1">De vez en cuando, para tener los celulares de los clientes nuevos. Súbalo antes de las facturas.</span>
             <input type="file" accept=".xlsx" class="hidden" :disabled="subiendo" @change="subir($event, 'directorio')" />
           </label>
           <p v-if="subiendo" class="md:col-span-2 text-[11px] font-bold text-slate-500">Leyendo el archivo...</p>
