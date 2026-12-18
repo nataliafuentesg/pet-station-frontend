@@ -5,7 +5,7 @@ import {
     LayoutDashboard, ShoppingBag, CalendarDays, Pill, Package, Contact, Users,
     MessagesSquare, Radar, ChartColumn, Stethoscope, Timer, FilePen, Activity, KeyRound,
     ShieldCheck, MessageCircle, Send, Instagram, PanelLeftClose, PanelLeftOpen, Menu, X, LogOut,
-    Search, Bell, BellOff, Sun, Moon, ClipboardList
+    Search, Bell, BellOff, Sun, Moon, ClipboardList, Megaphone
 } from 'lucide-vue-next';
 import api from '@/api/axios';
 import AdminStats from './AdminStats.vue';
@@ -25,6 +25,7 @@ import AdminFormularios from './AdminFormularios.vue';
 import AdminAccesos from './AdminAccesos.vue';
 import AdminChatWeb from './AdminChatWeb.vue';
 import AdminSesiones from './AdminSesiones.vue';
+import AdminCampanasWhatsApp from './AdminCampanasWhatsApp.vue';
 import { suscribirNotificaciones } from '@/composables/usePushNotifications';
 import { messaging, onMessage } from '@/firebase';
 
@@ -69,6 +70,7 @@ const todasLasTabs = [
     { id: 'chat-web', label: 'Chat Web', icon: MessagesSquare, grupo: 'Clientes' },
     { id: 'leads', label: 'Productos pedidos', icon: Radar, grupo: 'Crecimiento' },
     { id: 'wa-analytics', label: 'WA Analytics', icon: ChartColumn, grupo: 'Crecimiento' },
+    { id: 'marketing', label: 'Campañas WhatsApp', icon: Megaphone, grupo: 'Crecimiento' },
     { id: 'veterinarios', label: 'Veterinarios', icon: Stethoscope, grupo: 'Equipo' },
     { id: 'jornada', label: 'Productividad', icon: Timer, grupo: 'Equipo' },
     { id: 'formularios', label: 'Formularios', icon: FilePen, grupo: 'Equipo' },
@@ -357,6 +359,7 @@ const doLogout = async () => {
                             <AdminLeads v-if="currentTab === 'leads'" :data="data.leads" />
                             <AdminVeterinarios v-if="currentTab === 'veterinarios'" />
                             <AdminWaAnalytics v-if="currentTab === 'wa-analytics'" />
+                            <AdminCampanasWhatsApp v-if="currentTab === 'marketing'" />
                             <AdminJornada v-if="currentTab === 'jornada'" :solo-lectura="!accesos?.completo" />
                             <AdminFormularios v-if="currentTab === 'formularios'" />
                             <AdminHealth v-if="currentTab === 'health'" />
