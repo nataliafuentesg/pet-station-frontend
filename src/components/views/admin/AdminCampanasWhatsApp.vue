@@ -17,7 +17,7 @@ const PROPUESTA = {
     nombre: 'Ortopedia · tutores',
     plantilla: 'ortopedia_tutores_presentacion',
     idioma: 'es',
-    imagenUrl: 'https://petstationvet.com/images/ortopedia/ortopedia-social.jpg',
+    imagenUrl: 'https://petstationvet.com/images/ortopedia/ortopedia-campana-whatsapp.jpg',
     texto: TEXTO_ORTOPEDIA,
 };
 
