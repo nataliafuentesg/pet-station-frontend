@@ -32,6 +32,7 @@ const editando = ref(false);    // formulario abierto (nueva o editar)
 const guardando = ref(false);
 
 const subiendo = ref(false);
+const soloColombia = ref(true);   // los números de otros países quedan por fuera
 const carga = ref(null);        // resumen de la última lista subida
 const verAyudaLista = ref(false);
 
@@ -121,6 +122,7 @@ const subirLista = async (ev) => {
     try {
         const fd = new FormData();
         fd.append('archivo', archivo);
+        fd.append('soloColombia', soloColombia.value);
         const { data } = await api.post(`${BASE}/${sel.value.id}/contactos`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
         carga.value = data;
         await abrir(sel.value.id, true);
@@ -359,8 +361,16 @@ onBeforeUnmount(detenerRefresco);
 
             <p class="text-[12px] text-slate-500 dark:text-slate-400" v-if="sel.total">
                 <b class="text-slate-700 dark:text-white">{{ num(sel.total) }}</b> contactos listos de <span class="font-mono">{{ sel.archivo }}</span>.
-                Quedaron por fuera {{ num(sel.cargaDuplicados) }} repetidos, {{ num(sel.cargaInvalidos) }} que no son celulares y {{ num(sel.cargaExcluidos) }} que pidieron no recibir mensajes.
+                Quedaron por fuera {{ num(sel.cargaDuplicados) }} repetidos, {{ num(sel.cargaInvalidos) }} que no son celulares,<template v-if="sel.cargaExtranjeros"> {{ num(sel.cargaExtranjeros) }} de otros países,</template> y {{ num(sel.cargaExcluidos) }} que pidieron no recibir mensajes.
             </p>
+
+            <label v-if="puedeCambiarLista" class="flex items-start gap-3 cursor-pointer select-none">
+                <input type="checkbox" v-model="soloColombia" class="mt-0.5 w-4 h-4 accent-[#152C77]" />
+                <span>
+                    <span class="block text-[12px] font-black text-slate-700 dark:text-white">Solo celulares de Colombia</span>
+                    <span class="block text-[11px] text-slate-500 dark:text-slate-400">Los números de otros países quedan por fuera (Meta los cobra a otra tarifa y el servicio es en Chía). Se muestran en el resumen.</span>
+                </span>
+            </label>
 
             <label v-if="puedeCambiarLista"
                 class="block rounded-2xl border border-dashed border-slate-300 dark:border-white/20 p-5 text-center cursor-pointer hover:border-[#152C77]/50"
@@ -374,10 +384,13 @@ onBeforeUnmount(detenerRefresco);
             <div v-if="carga" class="rounded-2xl bg-green-50 dark:bg-green-500/10 border border-green-200 dark:border-green-500/20 p-4 space-y-2">
                 <p class="text-[12px] font-black text-green-800 dark:text-green-300">✅ {{ num(carga.validos) }} celulares listos para enviar</p>
                 <p class="text-[12px] text-green-800 dark:text-green-200">
-                    {{ num(carga.duplicados) }} repetidos · {{ num(carga.invalidos) }} no son celulares · {{ num(carga.excluidos) }} pidieron no recibir mensajes
+                    {{ num(carga.duplicados) }} repetidos · {{ num(carga.invalidos) }} no son celulares<template v-if="carga.extranjeros"> · {{ num(carga.extranjeros) }} de otros países</template> · {{ num(carga.excluidos) }} pidieron no recibir mensajes
                 </p>
                 <p v-if="carga.ejemplosInvalidos?.length" class="text-[11px] text-slate-500 dark:text-slate-400 break-words">
                     Ejemplos que no se tomaron: {{ carga.ejemplosInvalidos.join(' · ') }}
+                </p>
+                <p v-if="carga.ejemplosExtranjeros?.length" class="text-[11px] text-slate-500 dark:text-slate-400 break-words">
+                    De otros países (no se tomaron): {{ carga.ejemplosExtranjeros.join(' · ') }}
                 </p>
                 <div class="text-[11px] text-slate-600 dark:text-slate-300">
                     <p class="font-black">Así quedaron los primeros:</p>
