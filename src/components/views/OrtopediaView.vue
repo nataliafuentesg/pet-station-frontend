@@ -208,8 +208,8 @@ onMounted(() => {
             ¿Cuánto cuesta la cirugía ortopédica de tu mascota?
           </h2>
           <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
-            Si tu veterinario ya te dio un diagnóstico, búscalo aquí y pídenos la cotización de la cirugía por WhatsApp,
-            o agenda la valoración con el Dr. Fontecha.
+            Si tu veterinario ya te dio un diagnóstico, búscalo aquí y mira el valor estimado de la cirugía. Luego envíanos
+            la cotización por WhatsApp para agendar la valoración con el Dr. Fontecha.
           </p>
         </div>
         <CotizadorOrtopedia :telefono="TELEFONO" @agendar="irAAgendar" />
