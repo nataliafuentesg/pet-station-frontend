@@ -4,7 +4,7 @@ export const ORTOPEDIA_SEO = {
   titulo: 'Ortopedia Veterinaria · TPLO y Ligamento Cruzado en Chía | Pet Station',
   descripcion: 'Ortopedia y traumatología veterinaria en Chía, cerca del norte de Bogotá, con el Dr. Pedro Fontecha (+20 años de experiencia). Ligamento cruzado (TPLO, TTA), luxación de rótula, cadera y fracturas en perros y gatos.',
   url: URL_PAGINA,
-  imagen: 'https://petstationvet.com/images/ortopedia/ortopedia-social.jpg',
+  imagen: 'https://petstationvet.com/images/ortopedia/ortopedia-campana-whatsapp.jpg',
 };
 
 export const tratamientos = [
