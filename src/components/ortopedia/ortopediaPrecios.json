@@ -71,7 +71,7 @@
         },
         {
           "nombre": "Técnica extracapsular",
-          "precio": 583100,
+          "precio": null,
           "lista": "Ligamento cruzado – extracapsular"
         }
       ],
@@ -96,12 +96,12 @@
       "tecnicas": [
         {
           "nombre": "Transposición de la tuberosidad tibial + capsulorrafia",
-          "precio": 2594200,
+          "precio": null,
           "lista": "Luxación de rótula (TTT + capsulorrafia)"
         },
         {
           "nombre": "Transposición de la tuberosidad tibial + capsulorrafia + surcoplastia",
-          "precio": 1582700,
+          "precio": null,
           "lista": "Luxación de rótula (TTT + capsulorrafia + surcoplastia)"
         },
         {
