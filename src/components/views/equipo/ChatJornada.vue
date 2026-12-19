@@ -14,7 +14,7 @@
       <p class="mt-1.5 text-[12px] font-semibold text-[#1B2240]">{{ pasoEntrega.texto }}</p>
     </div>
 
-    <div ref="lista" class="px-4 py-4 space-y-3 bg-[#F4F6FB] max-h-[55vh] overflow-y-auto overscroll-contain">
+    <div ref="lista" class="px-4 py-4 space-y-3 bg-[#F4F6FB] max-h-[62vh] overflow-y-auto overscroll-contain">
       <p v-if="!mensajes.length && cargando" class="text-[12px] text-[#5B6280] text-center">Cargando…</p>
 
       <template v-for="(m, n) in mensajes" :key="m.id">
@@ -36,8 +36,41 @@
               :class="m.tipo === 'CIERRE' ? 'bg-[#EEF8F2] border-[#BFE3CF] text-[#1B2240]' : 'bg-white border-[#E4E8F2] text-[#1B2240]'">
               {{ m.texto }}
             </div>
-            <div v-if="n === mensajes.length - 1 && m.opciones?.length && !enviando" class="flex flex-wrap gap-2">
-              <button v-for="o in m.opciones" :key="o" type="button" @click="enviar(o)"
+            <!-- Ideas del día dentro del saludo: se chulean aquí mismo -->
+            <div v-if="m.tipo === 'SALUDO' && n === indiceSaludo && ideas" class="rounded-[18px] bg-white border border-[#E4E8F2] p-2 space-y-1.5">
+              <p class="px-2 pt-1 flex items-baseline justify-between gap-2">
+                <span class="text-[12px] font-[900] text-[#152C77]">Ideas para hoy</span>
+                <span class="text-[11px] font-semibold text-[#5B6280]">{{ hechasIdeas }} de {{ ideas.ideas.length }}</span>
+              </p>
+              <p v-if="!ideas.ideas.length" class="px-2 pb-1 text-[12px] text-[#5B6280]">Hoy no hay ideas sugeridas para tu cargo. Cuéntame lo que hagas.</p>
+              <button v-for="(i, k) in ideas.ideas" :key="'i' + k" type="button" @click="alternarIdea(i)" :disabled="ocupadoIdeas || !abierta"
+                class="w-full flex items-center gap-2.5 min-h-[48px] px-2.5 py-2 rounded-xl text-left active:bg-[#F4F6FB] disabled:opacity-70"
+                :class="i.hecha ? 'bg-[#EEF8F2]' : ''">
+                <span class="w-6 h-6 shrink-0 rounded-md flex items-center justify-center"
+                  :class="i.hecha ? 'bg-[#1E9E61]' : 'bg-white border-2 border-[#C3CBE0]'">
+                  <svg v-if="i.hecha" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
+                </span>
+                <span class="flex-1 min-w-0">
+                  <span class="block text-[14px] font-semibold leading-snug" :class="i.hecha ? 'text-[#16774A]' : 'text-[#1B2240]'">{{ i.titulo }}</span>
+                  <span v-if="i.hecha || i.hora" class="block text-[11px] text-[#5B6280]">{{ i.hecha ? 'Hecho a las ' + horaCorta(i.hecha) : i.hora }}</span>
+                </span>
+              </button>
+              <template v-if="ideas.otras?.length">
+                <p class="px-2 pt-1 text-[11px] font-bold text-[#5B6280]">También hiciste</p>
+                <div v-for="o in ideas.otras" :key="o.tareaId" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl bg-[#EEF8F2]">
+                  <span class="w-6 h-6 shrink-0 rounded-md bg-[#1E9E61] flex items-center justify-center">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
+                  </span>
+                  <span class="flex-1 min-w-0 text-[13px] font-semibold text-[#16774A] break-words">{{ o.titulo }}</span>
+                  <button v-if="o.seQuita && abierta" type="button" @click="quitarIdea(o)" :disabled="ocupadoIdeas" aria-label="Quitar"
+                    class="w-8 h-8 shrink-0 rounded-lg text-[#5B6280] active:bg-white flex items-center justify-center disabled:opacity-40">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                  </button>
+                </div>
+              </template>
+            </div>
+            <div v-if="n === mensajes.length - 1 && m.opciones?.length && !enviando && abierta" class="flex flex-wrap gap-2">
+              <button v-for="o in m.opciones" :key="o" type="button" @click="elegir(o)"
                 class="min-h-[40px] px-3.5 rounded-full border-[1.5px] border-[#C3CBE0] bg-white text-[13px] font-semibold text-[#1B2240] active:bg-[#E8EDFA]">
                 {{ o }}
               </button>
@@ -54,13 +87,7 @@
 
     <p v-if="error" class="px-5 pt-3 text-[12px] font-bold text-red-700">{{ error }}</p>
 
-    <div v-if="entrega === 'FIN'" class="px-4 pt-4">
-      <button type="button" @click="$emit('terminar')" :disabled="enviando"
-        class="w-full min-h-[52px] rounded-2xl bg-[#152C77] text-white text-[15px] font-[900] active:scale-[0.99] disabled:opacity-40">
-        Terminar mi jornada
-      </button>
-    </div>
-
+    <template v-if="abierta">
     <p v-if="deVoz && !grabando" class="px-5 pt-3 text-[12px] font-semibold text-[#152C77]">
       🎤 Revisa lo que entendí y corrige si hace falta. Luego toca enviar.
     </p>
@@ -96,6 +123,20 @@
       </template>
     </form>
 
+    <!-- Fijos abajo: almuerzo y salida (la salida es contarle el día a la IA) -->
+    <div v-if="!enEntrega" class="px-4 pb-4 grid gap-2.5" :class="puedeAlmorzar ? 'grid-cols-2' : 'grid-cols-1'">
+      <button v-if="puedeAlmorzar" type="button" @click="$emit('almuerzo')" :disabled="enviando"
+        class="min-h-[56px] rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-900 text-[14px] font-[900] active:scale-[0.99] disabled:opacity-40">
+        🍽️ Salgo a almorzar
+      </button>
+      <button type="button" @click="entregarTurno" :disabled="enviando"
+        class="min-h-[56px] rounded-2xl bg-[#152C77] text-white text-[14px] font-[900] leading-tight px-3 active:scale-[0.99] disabled:opacity-40">
+        🏠 Ya me voy
+        <span class="block text-[11px] font-semibold text-[#C9D4F5]">Cuéntale a la IA qué hiciste</span>
+      </button>
+    </div>
+    </template>
+
   </section>
 </template>
 
@@ -103,7 +144,12 @@
 import { ref, computed, nextTick, watch, onMounted, onUnmounted } from 'vue'
 import api from '@/api/axios'
 
-const emit = defineEmits(['marco', 'terminar'])
+const props = defineProps({
+  // Pide la ubicación del celular para la marca de salida (la misma de entrada y almuerzo)
+  ubicacion: { type: Function, default: null },
+  puedeAlmorzar: { type: Boolean, default: false },
+})
+const emit = defineEmits(['almuerzo', 'cerrada'])
 
 const raiz = ref(null)
 const lista = ref(null)
@@ -115,6 +161,8 @@ const enviando = ref(false)
 const error = ref('')
 
 const PASOS_ENTREGA = {
+  TEMPRANA: { n: 1, texto: 'Una pregunta antes de empezar' },
+  EXTRA_ENTREGA: { n: 1, texto: 'Una pregunta antes de empezar' },
   RELATO: { n: 1, texto: 'Cuéntame todo lo que hiciste hoy' },
   PERROS: { n: 2, texto: 'Los perros que debían irse' },
   SIGUIENTE: { n: 2, texto: 'Lo que debe saber el siguiente turno' },
@@ -148,18 +196,64 @@ function sonar() {
   })
 }
 
-const enEntrega = computed(() => ['RELATO', 'PERROS', 'SIGUIENTE', 'RUTINA'].includes(entrega.value))
+const enEntrega = computed(() => ['TEMPRANA', 'EXTRA_ENTREGA', 'RELATO', 'PERROS', 'SIGUIENTE', 'RUTINA'].includes(entrega.value))
+// La jornada está abierta: se puede escribir. Al entregar turno se cierra sola y el chat queda para leer
+const abierta = ref(true)
+const indiceSaludo = computed(() => mensajes.value.findIndex(m => m.tipo === 'SALUDO'))
 
 function aplicar(data) {
   const antes = mensajes.value.length
+  const ultimoAntes = mensajes.value[antes - 1]?.id
   mensajes.value = data?.mensajes || []
   entrega.value = data?.entrega || null
+  const estabaAbierta = abierta.value
+  abierta.value = data?.abierta !== false
+  const nuevos = mensajes.value.filter(m => ultimoAntes == null || m.id > ultimoAntes)
   // Mensaje nuevo de la IA (no al abrir la app): que suene
-  if (antes > 0 && mensajes.value.slice(antes).some(m => m.autor === 'IA')) sonar()
-  // Si la IA marcó algo como hecho, que se actualicen las ideas
-  if (mensajes.value.slice(antes).some(m => m.autor === 'IA' && /Marqué como hecho/.test(m.texto || ''))) emit('marco')
-  // El chat queda arriba con alto fijo: siempre mostrar lo último
-  nextTick(() => { if (lista.value) lista.value.scrollTop = lista.value.scrollHeight })
+  if (antes > 0 && nuevos.some(m => m.autor === 'IA')) sonar()
+  // Si la IA marcó algo como hecho, que se actualice la lista de ideas
+  if (nuevos.some(m => m.autor === 'IA' && /Marqué como hecho/.test(m.texto || ''))) cargarIdeas()
+  // Entregó turno: la jornada quedó cerrada
+  if (estabaAbierta && !abierta.value) emit('cerrada')
+  if (nuevos.length) nextTick(() => { if (lista.value) lista.value.scrollTop = lista.value.scrollHeight })
+}
+
+// ── Ideas del día (dentro del saludo) ──
+const ideas = ref(null)
+const ocupadoIdeas = ref(false)
+const hechasIdeas = computed(() => (ideas.value?.ideas || []).filter(i => i.hecha).length)
+function horaCorta(f) {
+  return f ? new Date(f).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }) : ''
+}
+async function cargarIdeas() {
+  try { ideas.value = (await api.get('/jornada/ideas')).data } catch { /* el chat sigue sin la lista */ }
+}
+async function guardarIdea(url, body) {
+  ocupadoIdeas.value = true
+  error.value = ''
+  try {
+    ideas.value = (await api.post(url, body)).data
+  } catch (e) {
+    error.value = e.response?.data?.message || 'No se pudo guardar'
+  } finally {
+    ocupadoIdeas.value = false
+  }
+}
+function alternarIdea(i) {
+  if (i.hecha) {
+    if (i.seQuita) guardarIdea('/jornada/ideas/desmarcar', { tareaId: i.tareaId })
+    return
+  }
+  guardarIdea('/jornada/ideas/marcar', { titulo: i.titulo })
+}
+function quitarIdea(o) {
+  guardarIdea('/jornada/ideas/desmarcar', { tareaId: o.tareaId })
+}
+
+// "Ya me voy" como respuesta a la IA es lo mismo que el botón de abajo
+function elegir(o) {
+  if (o === 'Ya me voy') entregarTurno()
+  else enviar(o)
 }
 
 // Al enviar, que se vea el "Escribiendo…"
@@ -213,10 +307,22 @@ async function enviar(t, porVoz = false) {
 }
 
 async function entregarTurno() {
-  await llamar(() => api.post('/jornada/entrega'))
+  if (enviando.value) return
+  prepararSonido()
+  let u = null
+  try { u = props.ubicacion ? await props.ubicacion() : null } catch { u = null }
+  await llamar(() => api.post('/jornada/entrega', u ? { ubicacion: u } : {}))
   await nextTick()
   raiz.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
+
+// Lo que escribe la IA sola (ej: al cumplir las horas) aparece sin recargar
+let sondeo = null
+async function refrescar() {
+  if (document.hidden || enviando.value || grabando.value || !abierta.value) return
+  try { aplicar((await api.get('/jornada/chat')).data) } catch { /* reintenta en el próximo ciclo */ }
+}
+function alVolver() { if (!document.hidden) refrescar() }
 
 // ── Notas de voz ──
 const puedeGrabar = typeof window !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined'
@@ -289,9 +395,16 @@ async function subirNota() {
   }
 }
 
-onMounted(cargar)
+onMounted(() => {
+  cargar()
+  cargarIdeas()
+  sondeo = setInterval(refrescar, 60000)
+  document.addEventListener('visibilitychange', alVolver)
+})
 onUnmounted(() => {
   clearInterval(reloj)
+  clearInterval(sondeo)
+  document.removeEventListener('visibilitychange', alVolver)
   cancelarGrabacion()
 })
 defineExpose({ cargar, entregarTurno })

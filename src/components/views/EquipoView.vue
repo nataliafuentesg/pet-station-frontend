@@ -50,7 +50,8 @@
         <p>
           <span v-if="estado.cierreOlvidado.porAdmin">⚠️ {{ diaCierre }} no cerraste tu jornada y la terminó la administración<span v-if="estado.cierreOlvidado.fin"> a las <b>{{ hora(estado.cierreOlvidado.fin) }}</b></span>.</span>
           <span v-else>⚠️ {{ diaCierre }} no cerraste tu jornada. Se cerró sola<span v-if="estado.cierreOlvidado.fin"> a las <b>{{ hora(estado.cierreOlvidado.fin) }}</b></span>, con tu última actividad en la app.</span>
-          Recuerda tocar <b>"Terminar jornada"</b> al salir.
+          <template v-if="conversado">Hoy, cuando te vayas, toca <b>«🏠 Ya me voy»</b> y cuéntale a la IA tu día: con eso queda cerrada.</template>
+          <template v-else>Recuerda tocar <b>"Terminar jornada"</b> al salir.</template>
         </p>
         <button @click="cierreVisto" :disabled="enviando"
           class="w-full bg-amber-500 text-black py-3 rounded-2xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
@@ -91,11 +92,11 @@
       <!-- Sin jornada -->
       <div v-else-if="!sesion" class="bg-white rounded-[2rem] p-8 border border-[#E4E8F2] text-center space-y-5">
         <template v-if="yaTerminoHoy">
-          <p class="text-5xl">🏁</p>
+          <p class="text-5xl">{{ conversado ? '✅' : '🏁' }}</p>
           <p class="text-sm text-[#1B2240]">
             Ya terminaste tu jornada de hoy<span v-if="estado.jornadaTerminadaHoy"> a las <b class="text-[#1B2240]">{{ hora(estado.jornadaTerminadaHoy) }}</b></span>
           </p>
-          <p class="text-[12px] text-[#5B6280]">¡Buen trabajo! Nos vemos mañana.</p>
+          <p class="text-[12px] text-[#5B6280]">{{ conversado ? 'Ya puedes irte. ¡Buen trabajo, nos vemos mañana!' : '¡Buen trabajo! Nos vemos mañana.' }}</p>
           <button @click="iniciarJornada" :disabled="enviando"
             class="w-full bg-white border border-[#E4E8F2] text-[#4A5170] py-3 rounded-2xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
             Iniciar otra jornada hoy
@@ -111,7 +112,10 @@
         </template>
       </div>
 
-      <template v-else>
+      <!-- Ya entregó turno: el chat del día queda para leer -->
+      <ChatJornada v-if="estado && !sesion && yaTerminoHoy && conversado" />
+
+      <template v-if="sesion">
         <!-- Resumen del día -->
         <div v-if="conversado" class="flex items-center justify-between gap-3 bg-white rounded-2xl px-4 py-3 border border-[#E4E8F2]">
           <div class="flex items-center gap-2.5">
@@ -136,7 +140,7 @@
         </div>
 
         <!-- Horas extra -->
-        <div v-if="enExtra" class="bg-purple-500/10 rounded-2xl p-4 border border-purple-500/30 space-y-3">
+        <div v-if="enExtra && !conversado" class="bg-purple-500/10 rounded-2xl p-4 border border-purple-500/30 space-y-3">
           <p class="text-[10px] font-black uppercase tracking-widest text-purple-700">⏰ Horas extra · {{ dur(segExtra) }}</p>
           <p v-if="sesion.motivoExtra && !editandoExtra" class="text-[12px] text-[#1B2240]">
             Motivo: <b class="text-[#1B2240]">{{ sesion.motivoExtra }}</b>
@@ -220,10 +224,8 @@
         </div>
 
         <!-- Chat con la IA y entrega de turno -->
-        <ChatJornada v-if="conversado" ref="chatRef" @marco="ideasRef?.cargar()" @terminar="cerrarJornada" />
-
-        <!-- Ideas sugeridas del día (Mi Jornada conversada) -->
-        <IdeasDelDia v-if="conversado" ref="ideasRef" />
+        <ChatJornada v-if="conversado" ref="chatRef" :ubicacion="ubicacionParaMarcar"
+          :puede-almorzar="sesion.estado === 'ACTIVA' && !sesion.almorzo" @almuerzo="salirAlmuerzo" @cerrada="cargar" />
 
         <!-- Guardería: entrada y salida de perros -->
         <div v-if="guarderia" class="bg-white rounded-[2rem] p-6 border border-[#E4E8F2] space-y-4">
@@ -289,7 +291,7 @@
         <p v-if="error" class="text-[11px] text-[#DE1F27] font-bold text-center">{{ error }}</p>
 
         <!-- Acciones de jornada -->
-        <div v-if="sesion.estado === 'ACTIVA'" class="grid grid-cols-2 gap-3">
+        <div v-if="sesion.estado === 'ACTIVA' && !conversado" class="grid grid-cols-2 gap-3">
           <button v-if="!sesion.almorzo" @click="salirAlmuerzo" :disabled="enviando"
             class="bg-amber-500/15 border border-amber-500/30 text-amber-800 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] active:scale-95 disabled:opacity-40">
             🍽️ Salgo a almorzar
@@ -593,7 +595,6 @@ import PerroDatosForm, { confirmarCambios } from './equipo/PerroDatosForm.vue'
 import FichaFormato from './equipo/FichaFormato.vue'
 import RevisionIngreso, { revisionVacia, revisionCompleta } from './equipo/RevisionIngreso.vue'
 import AvisoJornada from './equipo/AvisoJornada.vue'
-import IdeasDelDia from './equipo/IdeasDelDia.vue'
 import ChatJornada from './equipo/ChatJornada.vue'
 
 const ROLES_PERMITIDOS = ['ROLE_EMPLEADO', 'ROLE_VET', 'ROLE_ADMIN', 'ADMIN']
@@ -659,11 +660,7 @@ const puedePedirPermiso = typeof Notification !== 'undefined' && 'serviceWorker'
 const sesion = computed(() => estado.value?.sesion || null)
 // Mi Jornada conversada: ideas sugeridas + chat con la IA + entrega de turno (sin cronómetro por tarea)
 const conversado = computed(() => estado.value?.modo === 'conversado')
-const ideasRef = ref(null)
 const chatRef = ref(null)
-function entregarTurno() {
-  chatRef.value?.entregarTurno()
-}
 const diaCierre = computed(() => {
   const f = estado.value?.cierreOlvidado?.fecha
   if (!f) return ''

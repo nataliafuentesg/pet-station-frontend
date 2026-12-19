@@ -12,7 +12,7 @@
     <!-- ── Así fue el día ── -->
     <template v-if="sub === 'dia'">
       <p class="text-[12px] text-slate-500 dark:text-white/50">
-        Lo que cada persona marcó y contó en Mi Jornada. Las ideas son sugeridas: lo que no aparece no es incumplimiento.
+        Lo que cada persona marcó y contó en Mi Jornada. Las ideas son sugeridas: lo que no aparece no es incumplimiento. Desde el 20 de diciembre, entregar turno cierra la jornada.
       </p>
       <p v-if="cargando" class="text-xs text-slate-400">Cargando…</p>
       <p v-else-if="!dia.length" class="text-sm text-slate-400 dark:text-white/40">Nadie registró jornada ese día.</p>
@@ -22,6 +22,9 @@
             <div>
               <h3 class="text-sm font-bold text-[#152C77] dark:text-white">{{ p.cargo }}</h3>
               <p class="text-[11px] text-slate-500 dark:text-white/50">{{ p.nombre }}</p>
+              <span v-if="p.entrego" class="inline-block mt-1 text-[10px] font-bold rounded-full px-2 py-0.5 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">✅ Entregó turno</span>
+              <span v-else-if="p.abierta" class="inline-block mt-1 text-[10px] font-bold rounded-full px-2 py-0.5 bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-white/60">Trabajando</span>
+              <span v-else class="inline-block mt-1 text-[10px] font-bold rounded-full px-2 py-0.5 bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">⚠️ No entregó turno</span>
             </div>
             <p class="text-[11px] font-semibold text-slate-500 dark:text-white/50 text-right tabular-nums">
               {{ hora(p.inicio) }} – {{ p.fin ? hora(p.fin) : 'sigue' }}<br>{{ dur(p.segundos) }}
