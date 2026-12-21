@@ -50,7 +50,7 @@
         <p>
           <span v-if="estado.cierreOlvidado.porAdmin">⚠️ {{ diaCierre }} no cerraste tu jornada y la terminó la administración<span v-if="estado.cierreOlvidado.fin"> a las <b>{{ hora(estado.cierreOlvidado.fin) }}</b></span>.</span>
           <span v-else>⚠️ {{ diaCierre }} no cerraste tu jornada. Se cerró sola<span v-if="estado.cierreOlvidado.fin"> a las <b>{{ hora(estado.cierreOlvidado.fin) }}</b></span>, con tu última actividad en la app.</span>
-          <template v-if="conversado">{{ ' ' }}Hoy, cuando te vayas, toca <b>«🏠 Ya me voy»</b> y cuéntale a la IA tu día: con eso queda cerrada.</template>
+          <template v-if="conversado">{{ ' ' }}Hoy, cuando te vayas, toca <b>«🏠 Terminar jornada»</b> y cuéntale a la IA tu día: con eso queda cerrada.</template>
           <template v-else>{{ ' ' }}Recuerda tocar <b>"Terminar jornada"</b> al salir.</template>
         </p>
         <button @click="cierreVisto" :disabled="enviando"

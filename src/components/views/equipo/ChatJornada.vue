@@ -128,7 +128,7 @@
       </button>
       <button type="button" @click="entregarTurno" :disabled="enviando"
         class="min-h-[56px] rounded-2xl bg-[#152C77] text-white text-[14px] font-[900] leading-tight px-3 active:scale-[0.99] disabled:opacity-40">
-        🏠 Ya me voy
+        🏠 Terminar jornada
         <span class="block text-[11px] font-semibold text-[#C9D4F5]">Cuéntale a la IA qué hiciste</span>
       </button>
     </div>
@@ -248,9 +248,9 @@ function quitarIdea(o) {
   guardarIdea('/jornada/ideas/desmarcar', { tareaId: o.tareaId })
 }
 
-// "Ya me voy" como respuesta a la IA es lo mismo que el botón de abajo
+// "Terminar jornada" como respuesta a la IA es lo mismo que el botón de abajo ("Ya me voy" es el nombre viejo)
 function elegir(o) {
-  if (o === 'Ya me voy') entregarTurno()
+  if (o === 'Terminar jornada' || o === 'Ya me voy') entregarTurno()
   else enviar(o)
 }
 
