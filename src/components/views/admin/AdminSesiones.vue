@@ -6,10 +6,16 @@
         <h2 class="text-lg font-[1000] uppercase italic dark:text-white">Sesiones abiertas</h2>
         <p class="text-[10px] text-slate-500 dark:text-white/30 uppercase tracking-widest">Quién del equipo tiene sesión, desde dónde y cuándo la usó por última vez</p>
       </div>
-      <button @click="cargar"
-        class="flex items-center gap-2 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[#152C77] dark:text-blue-300 px-5 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest">
-        ↻ Actualizar
-      </button>
+      <div class="flex flex-wrap gap-2">
+        <button @click="cerrarEquipo" :disabled="ocupado"
+          class="flex items-center gap-2 bg-[#DE1F27] text-white px-5 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest disabled:opacity-40">
+          Cerrar la sesión de todo el equipo
+        </button>
+        <button @click="cargar"
+          class="flex items-center gap-2 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[#152C77] dark:text-blue-300 px-5 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest">
+          ↻ Actualizar
+        </button>
+      </div>
     </div>
 
     <div class="bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 rounded-2xl px-5 py-4 text-[11px] font-bold text-[#152C77] dark:text-blue-200 space-y-1">
@@ -140,6 +146,21 @@ async function cerrar(s) {
     await cargar()
   } catch {
     alert('No se pudo cerrar la sesión')
+  } finally {
+    ocupado.value = false
+  }
+}
+
+// Todo el equipo de Mi Jornada vuelve a entrar con usuario y contraseña (la sesión de quien lo pide sigue abierta)
+async function cerrarEquipo() {
+  if (!confirm('¿Cerrar la sesión de TODO el equipo? Cada persona tendrá que volver a entrar con su usuario y contraseña en Mi Jornada. Tu sesión no se cierra.')) return
+  ocupado.value = true
+  try {
+    const { data } = await api.post('/admin/sesiones/equipo/cerrar-todas')
+    alert(`Listo: se cerraron las sesiones de ${data.personas} personas.`)
+    await cargar()
+  } catch {
+    alert('No se pudieron cerrar las sesiones')
   } finally {
     ocupado.value = false
   }
