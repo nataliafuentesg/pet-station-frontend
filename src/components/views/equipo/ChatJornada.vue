@@ -50,6 +50,7 @@
                 <span class="flex-1 min-w-0">
                   <span class="block text-[14px] font-semibold leading-snug" :class="i.hecha ? 'text-[#16774A]' : 'text-[#1B2240]'">{{ i.titulo }}</span>
                   <span v-if="i.hecha || i.hora" class="block text-[11px] text-[#5B6280]">{{ i.hecha ? 'Hecho a las ' + horaCorta(i.hecha) : i.hora }}</span>
+                  <span v-if="i.nota && !i.hecha" class="block text-[11px] font-semibold text-[#9A5B00]">{{ i.nota }}</span>
                 </span>
               </button>
               <template v-if="ideas.otras?.length">
