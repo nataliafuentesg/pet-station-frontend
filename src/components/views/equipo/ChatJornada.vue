@@ -3,15 +3,12 @@
     <div class="px-5 pt-4 pb-3 border-b border-[#E4E8F2] flex items-center justify-between gap-3">
       <div>
         <h2 class="text-[15px] font-[900] text-[#152C77]">{{ enEntrega ? 'Entrega de turno' : 'Tu día con la IA' }}</h2>
-        <p class="text-[11px] text-[#5B6280]">{{ enEntrega ? 'Respóndeme para seguir · paso ' + pasoEntrega.n + ' de 3' : 'Lo ves tú y la administración' }}</p>
+        <p class="text-[11px] text-[#5B6280]">{{ enEntrega ? 'Cuéntame tu día y listo' : 'Lo ves tú y la administración' }}</p>
       </div>
     </div>
-    <!-- Avance de la entrega: que se entienda que la conversación sigue hasta cerrar -->
+    <!-- Terminar es una sola respuesta: lo que hizo en el día -->
     <div v-if="enEntrega" class="px-5 py-2.5 border-b border-[#E4E8F2] bg-white">
-      <div class="flex gap-1.5" aria-hidden="true">
-        <span v-for="i in 3" :key="i" class="h-1.5 flex-1 rounded-full" :class="i <= pasoEntrega.n ? 'bg-[#152C77]' : 'bg-[#E4E8F2]'"></span>
-      </div>
-      <p class="mt-1.5 text-[12px] font-semibold text-[#1B2240]">{{ pasoEntrega.texto }}</p>
+      <p class="text-[12px] font-semibold text-[#1B2240]">{{ pasoEntrega }}</p>
     </div>
 
     <div ref="lista" class="px-4 py-4 space-y-3 bg-[#F4F6FB] max-h-[62vh] overflow-y-auto overscroll-contain">
@@ -160,15 +157,16 @@ const cargando = ref(false)
 const enviando = ref(false)
 const error = ref('')
 
+// PERROS, SIGUIENTE y RUTINA ya no se usan: quedan por si alguien estaba en medio de una entrega vieja
 const PASOS_ENTREGA = {
-  TEMPRANA: { n: 1, texto: 'Una pregunta antes de empezar' },
-  EXTRA_ENTREGA: { n: 1, texto: 'Una pregunta antes de empezar' },
-  RELATO: { n: 1, texto: 'Cuéntame todo lo que hiciste hoy' },
-  PERROS: { n: 2, texto: 'Los perros que debían irse' },
-  SIGUIENTE: { n: 2, texto: 'Lo que debe saber el siguiente turno' },
-  RUTINA: { n: 3, texto: 'Una última pregunta y terminas' },
+  TEMPRANA: 'Una pregunta antes de terminar',
+  EXTRA_ENTREGA: 'Una pregunta antes de terminar',
+  RELATO: 'Cuéntame qué hiciste hoy y queda cerrada tu jornada',
+  PERROS: 'Casi listo',
+  SIGUIENTE: 'Casi listo',
+  RUTINA: 'Una última pregunta y terminas',
 }
-const pasoEntrega = computed(() => PASOS_ENTREGA[entrega.value] || { n: 1, texto: '' })
+const pasoEntrega = computed(() => PASOS_ENTREGA[entrega.value] || '')
 
 // Sonido corto (y vibración en Android) cuando responde la IA, como en un chat normal
 let audioCtx = null
