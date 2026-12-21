@@ -89,6 +89,17 @@
     <p v-if="deVoz && !grabando" class="px-5 pt-3 text-[12px] font-semibold text-[#152C77]">
       🎤 Revisa lo que entendí y corrige si hace falta. Luego toca enviar.
     </p>
+    <!-- Dentro del chat, justo encima de donde se escribe: almuerzo y terminar jornada -->
+    <div v-if="!enEntrega" class="px-4 pt-3 flex gap-2">
+      <button v-if="puedeAlmorzar" type="button" @click="$emit('almuerzo')" :disabled="enviando"
+        class="flex-1 min-h-[48px] rounded-full bg-amber-100 border border-amber-400 text-amber-900 text-[14px] font-[900] px-3 active:scale-[0.98] disabled:opacity-40">
+        🍽️ Salir a almuerzo
+      </button>
+      <button type="button" @click="entregarTurno" :disabled="enviando"
+        class="flex-1 min-h-[48px] rounded-full bg-[#152C77] text-white text-[14px] font-[900] px-3 active:scale-[0.98] disabled:opacity-40">
+        🏠 Terminar jornada
+      </button>
+    </div>
     <form @submit.prevent="enviar(texto, deVoz)" class="p-4 flex gap-2.5 items-end">
       <template v-if="!grabando">
         <label for="chat-jornada" class="sr-only">Escríbele a la IA</label>
@@ -121,18 +132,6 @@
       </template>
     </form>
 
-    <!-- Fijos abajo: almuerzo y salida (la salida es contarle el día a la IA) -->
-    <div v-if="!enEntrega" class="px-4 pb-4 grid gap-2.5" :class="puedeAlmorzar ? 'grid-cols-2' : 'grid-cols-1'">
-      <button v-if="puedeAlmorzar" type="button" @click="$emit('almuerzo')" :disabled="enviando"
-        class="min-h-[56px] rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-900 text-[14px] font-[900] active:scale-[0.99] disabled:opacity-40">
-        🍽️ Salgo a almorzar
-      </button>
-      <button type="button" @click="entregarTurno" :disabled="enviando"
-        class="min-h-[56px] rounded-2xl bg-[#152C77] text-white text-[14px] font-[900] leading-tight px-3 active:scale-[0.99] disabled:opacity-40">
-        🏠 Terminar jornada
-        <span class="block text-[11px] font-semibold text-[#C9D4F5]">Cuéntale a la IA qué hiciste</span>
-      </button>
-    </div>
     </template>
 
   </section>
