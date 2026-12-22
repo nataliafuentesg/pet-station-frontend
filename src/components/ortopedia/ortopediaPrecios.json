@@ -1,5 +1,5 @@
 {
-  "nota": "Precio único para la web y la página de clínicas: TOTAL CON IMPUESTOS de la lista de precios del Dr. Fontecha (dic-2026). Precio null = se cotiza según el implante.",
+  "interno": "Uso interno: no se publica (vite.config.js quita los precios y esta nota). TOTAL CON IMPUESTOS de la lista de precios del Dr. Fontecha (dic-2026). Precio null = se cotiza según el implante.",
   "porCotizar": "Se cotizan según el implante disponible para el caso (clavo interlock, TTA).",
   "zonas": [
     {

@@ -6,11 +6,13 @@ import fs from 'fs'
 import { build as viteBuild } from 'vite'
 import { pathToFileURL } from 'url'
 
-// La página de clínicas (public/ortopedia-clinicas) es HTML estático y lee los precios: se publica una
-// copia del JSON junto a ella. El cotizador público no muestra precios, así que importa
-// 'virtual:ortopedia-diagnosticos', el mismo JSON sin el campo precio (no llega al JavaScript de la web).
+// Ni la web ni la página de clínicas muestran precios de ortopedia: las dos leen este JSON sin el campo
+// precio, para que los valores no salgan del repo. El cotizador importa 'virtual:ortopedia-diagnosticos'
+// y la página de clínicas (public/ortopedia-clinicas, HTML estático) lee procedimientos.json.
 const PRECIOS_ORTOPEDIA = path.resolve(__dirname, 'src/components/ortopedia/ortopediaPrecios.json')
 const DIAGNOSTICOS_SIN_PRECIO = 'virtual:ortopedia-diagnosticos'
+const sinPrecios = () =>
+  JSON.stringify(JSON.parse(fs.readFileSync(PRECIOS_ORTOPEDIA, 'utf8')), (k, v) => (k === 'precio' || k === 'interno' ? undefined : v))
 function preciosOrtopedia() {
   return {
     name: 'precios-ortopedia',
@@ -20,18 +22,16 @@ function preciosOrtopedia() {
     load(id) {
       if (id !== '\0' + DIAGNOSTICOS_SIN_PRECIO) return
       this.addWatchFile(PRECIOS_ORTOPEDIA)
-      const datos = JSON.parse(fs.readFileSync(PRECIOS_ORTOPEDIA, 'utf8'))
-      const sinPrecio = JSON.stringify(datos, (k, v) => (k === 'precio' ? undefined : v))
-      return `export default ${sinPrecio}`
+      return `export default ${sinPrecios()}`
     },
     configureServer(server) {
-      server.middlewares.use('/ortopedia-clinicas/precios.json', (req, res) => {
+      server.middlewares.use('/ortopedia-clinicas/procedimientos.json', (req, res) => {
         res.setHeader('Content-Type', 'application/json; charset=utf-8')
-        res.end(fs.readFileSync(PRECIOS_ORTOPEDIA))
+        res.end(sinPrecios())
       })
     },
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'ortopedia-clinicas/precios.json', source: fs.readFileSync(PRECIOS_ORTOPEDIA, 'utf8') })
+      this.emitFile({ type: 'asset', fileName: 'ortopedia-clinicas/procedimientos.json', source: sinPrecios() })
     },
   }
 }
