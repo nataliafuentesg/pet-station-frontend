@@ -17,6 +17,7 @@ const paso = ref('cargando') // cargando | invalido | otp | datos | documento | 
 const telefono = ref('')
 const correoRegistrado = ref('')
 const documento = ref(null)
+const presupuestoGrande = ref(false)
 const mensaje = ref('')
 const email = ref('')
 const motivo = ref('')
@@ -267,6 +268,22 @@ async function enviar() {
           <p class="text-xs text-gray-400 mt-3">Si algo de esto no es lo que hablaste con el veterinario, no firmes y avísale al equipo.</p>
         </div>
 
+        <div v-if="documento.presupuesto" class="bg-white rounded-2xl p-5 shadow-sm">
+          <p class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Presupuesto</p>
+          <p class="text-xs text-gray-400 mb-3">Revísalo antes de firmar. Toca la imagen para verla más grande.</p>
+          <button type="button" @click="presupuestoGrande = true" class="block w-full">
+            <img :src="documento.presupuesto" alt="Presupuesto de tu mascota" class="w-full rounded-xl border border-gray-200" />
+          </button>
+          <p class="text-xs text-gray-400 mt-3">Si algo no es lo que hablaste con el veterinario, no firmes y avísale al equipo.</p>
+        </div>
+        <Teleport to="body">
+          <div v-if="presupuestoGrande" class="fixed inset-0 z-[9000] bg-white overflow-auto" role="dialog" aria-label="Presupuesto">
+            <button type="button" @click="presupuestoGrande = false"
+              class="fixed top-3 right-3 px-4 py-2 rounded-full bg-[#152C77] text-white text-xs font-bold">Cerrar</button>
+            <img :src="documento.presupuesto" alt="Presupuesto de tu mascota" class="max-w-none w-[200%] sm:w-full pt-14" />
+          </div>
+        </Teleport>
+
         <div v-if="documento.items?.length" class="bg-white rounded-2xl p-5 shadow-sm">
           <p class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">¿Qué autorizas?</p>
           <p class="text-xs text-gray-400 mb-4">Marca Sí o No en cada uno. Lo que marques No no se hará.</p>
@@ -344,8 +361,8 @@ async function enviar() {
           <p class="text-xl font-black text-[#152C77]">{{ radicado }}</p>
         </div>
         <p class="text-gray-500 text-sm max-w-xs mx-auto">
-          Falta la firma del médico veterinario.
-          <template v-if="copiaPendiente"> Cuando firme, te enviaremos la copia a {{ email.trim() }}.</template>
+          Ya lo recibimos, no tienes que hacer nada más.
+          <template v-if="copiaPendiente"> Te enviamos la copia a {{ email.trim() }}.</template>
         </p>
       </div>
     </div>

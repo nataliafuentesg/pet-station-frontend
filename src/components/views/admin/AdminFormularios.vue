@@ -2,6 +2,7 @@
 import { ref, onMounted, computed, reactive, watch } from 'vue'
 import QRCode from 'qrcode'
 import api from '@/api/axios'
+import CampoArchivo from '@/components/views/formularios/CampoArchivo.vue'
 
 const TIPOS = {
   PELUQUERIA: { etiqueta: '✂️ Pelu', clase: 'bg-purple-100 text-purple-700 dark:bg-purple-500/10 dark:text-purple-300' },
@@ -24,7 +25,7 @@ const CLINICOS = [
   { valor: 'ANESTESIA', nombre: 'Sedación y anestesia' },
   { valor: 'MUESTRAS', nombre: 'Toma de muestras' },
   { valor: 'RADIOGRAFIA', nombre: 'Toma de radiografías (RX)' },
-  { valor: 'COSTOS', nombre: 'Autorización de costos (exámenes, alimentos, procedimientos)' },
+  { valor: 'COSTOS', nombre: 'Autorización de costos (la llenas tú primero)' },
   { valor: 'EUTANASIA', nombre: 'Eutanasia' },
   { valor: 'DECLINACION', nombre: 'Declinación de tratamiento / alta voluntaria' },
 ]
@@ -77,8 +78,8 @@ const DETALLE = {
 
 // El tutor llena su cédula y los datos de la mascota al abrir el link; aquí solo lo necesario para mandárselo
 const nuevoVacio = () => ({
-  tipo: 'HOSPITALIZACION', nombreCliente: '', telefono: '', email: '', nombreMascota: '',
-  historiaClinica: '', tratamientoRechazado: '', detalle: {}, items: [{ concepto: '', valor: '' }]
+  tipo: 'COSTOS', nombreCliente: '', telefono: '', email: '', nombreMascota: '',
+  historiaClinica: '', tratamientoRechazado: '', detalle: {}, items: [{ concepto: '', valor: '' }], presupuesto: null
 })
 const modalNuevo = ref(false)
 const nuevo = reactive(nuevoVacio())
@@ -101,7 +102,7 @@ const nuevoValido = computed(() =>
   nuevo.telefono.replace(/\D/g, '').length >= 10 &&
   (nuevo.tipo !== 'DECLINACION' || nuevo.tratamientoRechazado.trim()) &&
   (DETALLE[nuevo.tipo] || []).every(d => !d.obligatorio || nuevo.detalle[d.clave]?.trim()) &&
-  (nuevo.tipo !== 'COSTOS' || itemsCosto.value.length > 0 && itemsCosto.value.length === nuevo.items.filter(i => i.concepto.trim() || i.valor !== '').length)
+  (nuevo.tipo !== 'COSTOS' || (itemsCosto.value.length > 0 || nuevo.presupuesto) && itemsCosto.value.length === nuevo.items.filter(i => i.concepto.trim() || i.valor !== '').length)
 )
 // Solo los renglones completos; uno a medio llenar bloquea el botón para que no se pierda
 const itemsCosto = computed(() => nuevo.items
@@ -131,8 +132,7 @@ const itemsVet = computed(() => datosVet.items
 const datosVetCompletos = computed(() => {
   const falta = faltaVet.value
   const tipo = modalVeterinario.value?.tipo
-  return (!falta.historiaClinica || datosVet.historiaClinica.trim()) &&
-    (!falta.detalle || DETALLE[tipo].every(d => !d.obligatorio || datosVet.detalle[d.clave]?.trim())) &&
+  return (!falta.detalle || !Object.values(datosVet.detalle).some(v => v?.trim()) || DETALLE[tipo].every(d => !d.obligatorio || datosVet.detalle[d.clave]?.trim())) &&
     (!falta.tratamientoRechazado || datosVet.tratamientoRechazado.trim()) &&
     (!falta.items || itemsVet.value.length > 0 && itemsVet.value.length === datosVet.items.filter(i => i.concepto.trim() || i.valor !== '').length)
 })
@@ -288,7 +288,7 @@ async function crearFormato(forzar = false) {
   try {
     const detalle = Object.fromEntries((DETALLE[nuevo.tipo] || []).map(d => [d.clave, nuevo.detalle[d.clave] || '']))
     const items = nuevo.tipo === 'COSTOS' ? itemsCosto.value : null
-    const { data } = await api.post('/admin/formularios/clinicos', { ...nuevo, detalle, items }, { params: forzar ? { forzar: true } : undefined })
+    const { data } = await api.post('/admin/formularios/clinicos', { ...nuevo, presupuesto: undefined, presupuestoImagen: nuevo.presupuesto?.dataUrl || null, detalle, items }, { params: forzar ? { forzar: true } : undefined })
     modalNuevo.value = false
     await mostrarLink(data, nuevo)
     await cargar()
@@ -386,6 +386,8 @@ const respuestaAlerta = linea => /preñada/.test(linea) ? /: Sí$/.test(linea) :
 
 function copiarLink(tipo) {
   if (!tipo) return
+  // Costos no tiene link general: primero se pone el presupuesto
+  if (tipo === 'COSTOS') return abrirNuevo()
   const base = window.location.origin
   const path = `/formularios/${SLUG[tipo] || tipo.toLowerCase()}`
   navigator.clipboard?.writeText(base + path)
@@ -599,10 +601,14 @@ async function guardarRevision() {
             <p class="text-slate-600 dark:text-slate-300">{{ f.observaciones }}</p>
           </div>
 
-          <div v-if="f.carnetVacunasPath || f.formulaMedicaPath || f.fotoMascotaPath" class="flex flex-wrap gap-2">
+          <div v-if="f.carnetVacunasPath || f.formulaMedicaPath || f.fotoMascotaPath || f.presupuestoPath" class="flex flex-wrap gap-2">
             <button v-if="f.fotoMascotaPath" @click.stop="verAdjunto(f, 'foto')"
               class="flex-1 py-2 border border-slate-300 dark:border-white/20 text-slate-600 dark:text-slate-300 font-black uppercase text-[9px] tracking-widest rounded-xl">
               🐾 Foto
+            </button>
+            <button v-if="f.presupuestoPath" @click.stop="verAdjunto(f, 'presupuesto')"
+              class="flex-1 py-2 border border-slate-300 dark:border-white/20 text-slate-600 dark:text-slate-300 font-black uppercase text-[9px] tracking-widest rounded-xl">
+              🧾 Presupuesto
             </button>
             <button v-if="f.carnetVacunasPath" @click.stop="verAdjunto(f, 'carnet')"
               class="flex-1 py-2 border border-slate-300 dark:border-white/20 text-slate-600 dark:text-slate-300 font-black uppercase text-[9px] tracking-widest rounded-xl">
@@ -789,16 +795,10 @@ async function guardarRevision() {
       <div class="absolute inset-0 bg-black/50" @click="modalNuevo = false"></div>
       <div class="relative bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl w-full sm:max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
         <div class="p-5 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
-          <h3 class="font-black text-slate-800 dark:text-white">Nuevo formato clínico</h3>
+          <h3 class="font-black text-slate-800 dark:text-white">Autorización de costos</h3>
           <button @click="modalNuevo = false" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
         </div>
         <div class="p-5 space-y-3">
-          <div>
-            <label class="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Formato</label>
-            <select v-model="nuevo.tipo" class="w-full border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-white/5 dark:text-white focus:outline-none focus:border-[#152C77]">
-              <option v-for="t in CLINICOS" :key="t.valor" :value="t.valor">{{ t.nombre }}</option>
-            </select>
-          </div>
           <div v-for="c in [
             { campo: 'telefono', label: 'Celular con WhatsApp *', tipo: 'tel', ayuda: 'El código para abrir el documento llega a este número.' },
             { campo: 'nombreCliente', label: 'Nombre del tutor', ayuda: 'Solo para saludarlo en el WhatsApp. Su cédula y los datos de la mascota los llena él al abrir el link.' },
@@ -825,10 +825,11 @@ async function guardarRevision() {
             </div>
           </div>
           <div v-if="nuevo.tipo === 'COSTOS'" class="space-y-2 pt-2 border-t border-slate-100 dark:border-white/10">
-            <p class="text-[9px] font-black uppercase tracking-widest text-[#152C77] dark:text-blue-300">Ítems y valores *</p>
-            <p class="text-[10px] text-slate-400">El tutor marca Sí o No en cada uno antes de firmar.</p>
+            <p class="text-[9px] font-black uppercase tracking-widest text-[#152C77] dark:text-blue-300">Presupuesto *</p>
+            <CampoArchivo v-model="nuevo.presupuesto" etiqueta="Captura del presupuesto" ayuda="La imagen del Excel. El tutor la ve antes de firmar y queda en el PDF." solo-fotos :max-lado="2400" />
+            <p class="text-[10px] text-slate-400 pt-2">También puedes escribir los ítems, con o sin imagen. El tutor marca Sí o No en cada uno antes de firmar.</p>
             <div v-for="(item, i) in nuevo.items" :key="i" class="flex gap-2 items-center">
-              <input v-model="item.concepto" type="text" placeholder="Ej: Hemograma"
+              <input v-model="item.concepto" type="text" placeholder="Ej: Hemograma, medicamentos"
                 class="flex-1 min-w-0 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-white/5 dark:text-white focus:outline-none focus:border-[#152C77]" />
               <input v-model="item.valor" type="number" min="0" step="1000" inputmode="numeric" placeholder="Valor"
                 class="w-28 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-white/5 dark:text-white focus:outline-none focus:border-[#152C77]" />

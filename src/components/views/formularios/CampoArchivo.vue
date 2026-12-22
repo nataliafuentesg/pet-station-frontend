@@ -1,11 +1,12 @@
 <script setup>
 import { ref } from 'vue'
 
-defineProps({
+const props = defineProps({
   etiqueta: { type: String, required: true },
   obligatorio: { type: Boolean, default: false },
   ayuda: { type: String, default: '' },
-  soloFotos: { type: Boolean, default: false }
+  soloFotos: { type: Boolean, default: false },
+  maxLado: { type: Number, default: 1600 }
 })
 // { dataUrl, nombre, esPdf } o null
 const archivo = defineModel({ default: null })
@@ -13,13 +14,13 @@ const procesando = ref(false)
 const error = ref('')
 const MAX_PDF = 8 * 1024 * 1024
 
-// Las fotos del celular pesan varios MB: se reducen a 1600 px, que alcanza para leer el carnet o la fórmula
+// Las fotos del celular pesan varios MB: se reducen a 1600 px por defecto, que alcanza para leer el carnet o la fórmula
 function reducirFoto(file) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file)
     const img = new Image()
     img.onload = () => {
-      const escala = Math.min(1, 1600 / Math.max(img.width, img.height))
+      const escala = Math.min(1, props.maxLado / Math.max(img.width, img.height))
       const canvas = document.createElement('canvas')
       canvas.width = Math.round(img.width * escala)
       canvas.height = Math.round(img.height * escala)

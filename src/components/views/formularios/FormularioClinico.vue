@@ -54,7 +54,7 @@ const respuestasCompletas = computed(() =>
   (formato.value?.preguntas || []).every(p => p.tipo === 'SI_NO' ? ['Sí', 'No'].includes(respuestas[p.clave]) : /^\d{2}:\d{2}$/.test(respuestas[p.clave] || ''))
 )
 const puedeFirmar = computed(() =>
-  terminos.value.aceptado && respuestasCompletas.value && (!esDeclinacion || form.motivoDeclinacion.trim())
+  terminos.value.aceptado && respuestasCompletas.value && (!esDeclinacion || form.tratamientoRechazado.trim() && form.motivoDeclinacion.trim())
 )
 const preambulo = computed(() =>
   `Yo, ${form.nombreCliente.trim()}, mayor de edad, identificado con C.C. No. ${form.cedula.toString().trim()}, en calidad de propietario(a) y/o responsable de la mascota: ${form.nombreMascota.trim()}.`
@@ -75,8 +75,8 @@ onMounted(async () => {
     const { data } = await api.get(`/formularios/clinicos/${tipo}`)
     formato.value = data
     paso.value = data.verificar ? 'verificar' : 'datos'
-  } catch {
-    mensaje.value = 'No pudimos abrir el formato. Intenta de nuevo en unos minutos.'
+  } catch (e) {
+    mensaje.value = e.response?.data?.error || 'No pudimos abrir el formato. Intenta de nuevo en unos minutos.'
     paso.value = 'error'
   }
 })
@@ -249,8 +249,8 @@ async function enviar() {
 
         <div v-if="esDeclinacion" class="bg-white rounded-2xl p-5 shadow-sm space-y-3">
           <div>
-            <label class="text-xs font-bold text-gray-500 uppercase tracking-wide block mb-1">Tratamiento o procedimiento que no autorizas</label>
-            <textarea v-model="form.tratamientoRechazado" rows="2" placeholder="Si no lo sabes, el veterinario lo escribe"
+            <label class="text-xs font-bold text-gray-500 uppercase tracking-wide block mb-1">Tratamiento o procedimiento que no autorizas *</label>
+            <textarea v-model="form.tratamientoRechazado" rows="2" placeholder="Si no lo sabes, pregúntale al veterinario"
               class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#152C77]"></textarea>
           </div>
           <div>
@@ -300,8 +300,8 @@ async function enviar() {
           <p class="text-xl font-black text-[#152C77]">{{ radicado }}</p>
         </div>
         <p class="text-gray-500 text-sm max-w-xs mx-auto">
-          Falta la firma del médico veterinario.
-          <template v-if="copiaPendiente"> Cuando firme, te enviaremos la copia a {{ form.email.trim() }}.</template>
+          Ya lo recibimos, no tienes que hacer nada más.
+          <template v-if="copiaPendiente"> Te enviamos la copia a {{ form.email.trim() }}.</template>
         </p>
       </div>
     </div>
