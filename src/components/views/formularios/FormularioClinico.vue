@@ -167,6 +167,7 @@ async function enviar() {
               <input v-model="form.email" type="email" placeholder="Para enviarte copia del documento firmado"
                 class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#152C77]" />
               <p v-if="!correoValido" class="text-xs text-red-500 mt-1">Revisa el correo, parece incompleto.</p>
+              <p v-else-if="!form.email.trim()" class="text-xs text-amber-600 mt-1">Sin correo no te podemos enviar la copia.</p>
             </div>
             <div>
               <label class="text-xs font-bold text-gray-500 uppercase tracking-wide block mb-1">Dirección</label>
@@ -276,7 +277,7 @@ async function enviar() {
         </button>
       </div>
 
-      <ConfirmarCorreo v-if="paso === 'correo'" :email="form.email.trim()" @confirmar="paso = 'firma'" @corregir="paso = 'documento'" />
+      <ConfirmarCorreo v-if="paso === 'correo'" :email="form.email.trim()" @confirmar="paso = 'firma'" @corregir="paso = 'datos'" />
 
       <template v-else-if="paso === 'firma'">
         <div class="bg-white rounded-2xl p-5 shadow-sm">

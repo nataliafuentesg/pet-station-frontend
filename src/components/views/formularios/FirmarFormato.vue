@@ -47,7 +47,7 @@ const cedulaGuardada = ref('')
 const mascotasGuardadas = ref([])
 const hoy = new Date().toLocaleDateString('en-CA')
 const datosValidos = computed(() =>
-  (tutor.cedula.toString().trim() || cedulaGuardada.value) && tutor.nombreCliente.trim() && tutor.nombreMascota.trim()
+  (tutor.cedula.toString().trim() || cedulaGuardada.value) && tutor.nombreCliente.trim() && tutor.nombreMascota.trim() && correoValido.value
 )
 
 function elegirMascota(m) {
@@ -178,6 +178,13 @@ async function enviar() {
               <label class="text-xs font-bold text-gray-500 uppercase tracking-wide block mb-1">Nombre completo *</label>
               <input v-model="tutor.nombreCliente" type="text" placeholder="Tu nombre"
                 class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#152C77]" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-gray-500 uppercase tracking-wide block mb-1">Correo</label>
+              <input v-model="email" type="email" placeholder="Para enviarte copia del documento firmado"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#152C77]" />
+              <p v-if="!correoValido" class="text-xs text-red-500 mt-1">Revisa el correo, parece incompleto.</p>
+              <p v-else-if="!email.trim()" class="text-xs text-amber-600 mt-1">Sin correo no te podemos enviar la copia.</p>
             </div>
             <div>
               <label class="text-xs font-bold text-gray-500 uppercase tracking-wide block mb-1">Dirección</label>
@@ -324,13 +331,6 @@ async function enviar() {
 
         <TerminosFormulario :tipo="documento.terminos.tipo" :terminos="documento.terminos" @cambio="onTerminos" />
 
-        <div class="bg-white rounded-2xl p-5 shadow-sm">
-          <label class="text-xs font-bold text-gray-500 uppercase tracking-wide block mb-1">Correo para tu copia firmada</label>
-          <input v-model="email" type="email" placeholder="opcional"
-            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#152C77]" />
-          <p v-if="!correoValido" class="text-xs text-red-500 mt-1">Revisa el correo, parece incompleto.</p>
-        </div>
-
         <p v-if="terminos.aceptado && !respuestasCompletas" class="text-xs text-center text-gray-500">Responde todas las preguntas marcadas con * para continuar.</p>
 
         <button @click="continuar" :disabled="!puedeContinuar"
@@ -339,7 +339,7 @@ async function enviar() {
         </button>
       </div>
 
-      <ConfirmarCorreo v-if="paso === 'correo'" :email="email.trim()" @confirmar="paso = 'firma'" @corregir="paso = 'documento'" />
+      <ConfirmarCorreo v-if="paso === 'correo'" :email="email.trim()" @confirmar="paso = 'firma'" @corregir="paso = 'datos'" />
 
       <template v-else-if="paso === 'firma'">
         <div class="bg-white rounded-2xl p-5 shadow-sm">
