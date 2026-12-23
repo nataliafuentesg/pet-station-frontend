@@ -59,7 +59,7 @@ const DETALLE = {
     { clave: 'motivo', label: 'Motivo de la hospitalización *', obligatorio: true },
     { clave: 'presupuesto', label: 'Presupuesto estimado *', obligatorio: true, ejemplo: 'Ej: $1.200.000 por 3 días' },
     { clave: 'abono', label: 'Abono al ingreso *', obligatorio: true, ejemplo: 'Ej: $600.000' },
-    { clave: 'horarioReportes', label: 'Horario de reportes', ejemplo: 'Ej: 11 a. m. y 5 p. m. por WhatsApp' },
+    { clave: 'horarioReportes', label: 'Horario de reportes', ejemplo: 'Ej: 9:30 a. m. y 5 p. m. por WhatsApp' },
   ],
   ANESTESIA: [
     { clave: 'procedimiento', label: 'Procedimiento *', obligatorio: true, ejemplo: 'Ej: profilaxis dental, castración' },
@@ -381,8 +381,8 @@ async function firmarVeterinario() {
 
 // Dirección de cada formato clínico en el link general
 const SLUG = { CONSENTIMIENTO: 'cirugia', RADIOGRAFIA: 'radiografias' }
-// Respuesta que el veterinario debe ver: un No en reanimación o sedación, o un Sí en preñez
-const respuestaAlerta = linea => /preñada/.test(linea) ? /: Sí$/.test(linea) : /: No( autorizo)?$/.test(linea)
+// Respuesta que el veterinario debe ver: un No en reanimación o sedación, o un Sí en gestación
+const respuestaAlerta = linea => /en gestación/.test(linea) ? /: Sí$/.test(linea) : /: No( autorizo)?$/.test(linea)
 
 function copiarLink(tipo) {
   if (!tipo) return
@@ -403,7 +403,7 @@ const PREGUNTAS_VACUNA = {
   enfermaRecientemente: '¿Enfermo(a) en los últimos días?',
   medicamentos: '¿Toma medicamentos?',
   reaccionesPrevias: '¿Reacciones a vacunas antes?',
-  gestacion: '¿Preñada o lactando?',
+  gestacion: '¿En gestación o lactando?',
 }
 
 function checklist(f) {

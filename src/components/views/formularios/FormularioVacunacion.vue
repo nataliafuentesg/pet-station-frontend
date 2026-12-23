@@ -256,7 +256,7 @@ async function enviar() {
               <input v-model="cualesMedicamentos" type="text" placeholder="¿Cuál? *"
                 class="mt-2 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#152C77]" />
             </PreguntaSiNo>
-            <PreguntaSiNo v-if="esHembra" v-model="gestacion" pregunta="¿Está preñada o lactando?" />
+            <PreguntaSiNo v-if="esHembra" v-model="gestacion" pregunta="¿Está en gestación o lactando?" />
             <PreguntaSiNo v-model="reaccionesPrevias" pregunta="¿Ha tenido reacciones a vacunas antes?">
               <input v-model="cualesReacciones" type="text" placeholder="¿Qué le pasó? *"
                 class="mt-2 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#152C77]" />
