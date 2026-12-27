@@ -85,7 +85,7 @@ const routes = [
     component: AgendarCita,
     meta: {
       title: 'Agendar Cita Veterinaria Online Chía | Pet Station',
-      description: 'Reserva tu cita médica, baño o servicio de guardería fácil y rápido. Disponibilidad en tiempo real.'
+      description: 'Reserva tu cita médica o de peluquería fácil y rápido. Disponibilidad en tiempo real.'
     }
   },
   { 
