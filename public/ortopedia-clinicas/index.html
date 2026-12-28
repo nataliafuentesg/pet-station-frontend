@@ -81,8 +81,9 @@ h2{font-size:clamp(32px,4.6vw,56px)}
 .hero .wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
 .hero h1{font-size:clamp(40px,5.6vw,72px)}
 .hero .acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.hero-img{position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--sombra);aspect-ratio:2752/1536}
-.hero-img img{width:100%;height:100%;object-fit:cover}
+.hero-img{position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--sombra);aspect-ratio:16/9}
+.hero-img video{display:block;width:100%;height:100%;object-fit:cover;background:#dfe5f0}
+@media (max-width:600px){.hero-img{aspect-ratio:720/1134}}
 .hero .arco{position:absolute;right:-220px;top:-260px;width:720px;height:720px;border-radius:50%;border:44px solid var(--rojo);border-left-color:transparent;border-bottom-color:transparent;transform:rotate(20deg);opacity:.9;z-index:-1}
 .datos{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:28px;color:var(--gris);font-size:15px;font-weight:600}
 .datos b{color:var(--azul);font-size:22px;font-weight:800;margin-right:6px}
@@ -114,6 +115,13 @@ h2{font-size:clamp(32px,4.6vw,56px)}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .chip-d{padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-size:14px;font-weight:600}
 @media (max-width:900px){.doc-top{grid-template-columns:1fr;gap:24px}.mono{width:110px;height:110px;font-size:40px}.cifras{grid-template-columns:repeat(2,1fr);margin:40px 0}.doc-cols{grid-template-columns:1fr;gap:40px}}
+
+/* Video del hero */
+.pausa{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(19,39,122,.72);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pausa:hover{background:var(--azul)}
+.pausa svg{width:22px;height:22px}
+.pausa .p-play,.pausa.quieto .p-pausa{display:none}
+.pausa.quieto .p-play{display:inline}
 
 /* Por qué derivar */
 .gris{background:var(--fondo)}
@@ -311,7 +319,12 @@ h2{font-size:clamp(32px,4.6vw,56px)}
       </div>
     </div>
     <div class="hero-img rv">
-      <img src="img/portada.webp" alt="Ilustración de un perro con lesión de rodilla junto a un perro caminando sano" width="1800" height="1005" fetchpriority="high">
+      <video id="videoHero" poster="img/video-clinicas.jpg" width="1280" height="720" autoplay muted loop playsinline preload="auto" aria-label="Video animado sin sonido: usted deriva y le cobra al tutor, Pet Station opera y el paciente vuelve a su clínica con el informe quirúrgico.">
+        <source media="(max-width:600px)" src="img/video-clinicas-movil.mp4" type="video/mp4">
+        <source src="img/video-clinicas.mp4" type="video/mp4">
+      </video>
+      <script>if (matchMedia('(max-width:600px)').matches) document.getElementById('videoHero').poster = 'img/video-clinicas-movil.jpg';</script>
+      <button class="pausa" id="pausa" type="button" aria-label="Pausar el video"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="p-pausa" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/><path class="p-play" d="M8 5v14l11-7z"/></svg></button>
     </div>
   </div>
 </section>
@@ -537,6 +550,16 @@ h2{font-size:clamp(32px,4.6vw,56px)}
     a.target = '_blank'; a.rel = 'noopener';
   });
   document.getElementById('llamar').href = 'tel:+' + TEL;
+
+  // ── Video del hero: arranca solo y en silencio, salvo si el equipo pide menos movimiento ──
+  (function(){
+    var v = document.getElementById('videoHero'), b = document.getElementById('pausa');
+    function pintar(){ b.classList.toggle('quieto', v.paused); b.setAttribute('aria-label', v.paused ? 'Reproducir el video' : 'Pausar el video'); }
+    v.addEventListener('play', pintar); v.addEventListener('pause', pintar);
+    b.addEventListener('click', function(){ if (v.paused) v.play(); else v.pause(); });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }
+    pintar();
+  })();
 
   // ── Datos: los mismos procedimientos del cotizador de la web, sin precios (procedimientos.json se genera en el build) ──
   var REGIONS = {
