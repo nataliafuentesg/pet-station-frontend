@@ -117,9 +117,11 @@ h2{font-size:clamp(32px,4.6vw,56px)}
 @media (max-width:900px){.doc-top{grid-template-columns:1fr;gap:24px}.mono{width:110px;height:110px;font-size:40px}.cifras{grid-template-columns:repeat(2,1fr);margin:40px 0}.doc-cols{grid-template-columns:1fr;gap:40px}}
 
 /* Video del hero */
-.pausa{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(19,39,122,.72);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pausa{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(19,39,122,.72);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pausa.sonido{right:64px}
 .pausa:hover{background:var(--azul)}
 .pausa svg{width:22px;height:22px}
+@media (max-width:600px){.pausa{right:auto;left:10px;top:auto;bottom:8px;width:40px;height:40px}.pausa.sonido{right:auto;left:58px}}
 .pausa .p-play,.pausa.quieto .p-pausa{display:none}
 .pausa.quieto .p-play{display:inline}
 
@@ -319,11 +321,12 @@ h2{font-size:clamp(32px,4.6vw,56px)}
       </div>
     </div>
     <div class="hero-img rv">
-      <video id="videoHero" poster="img/video-clinicas.jpg" width="1280" height="720" autoplay muted loop playsinline preload="auto" aria-label="Video animado sin sonido: usted deriva y le cobra al tutor, la cirugía se hace en Pet Station, en Chía, y el paciente vuelve a su clínica con el informe quirúrgico.">
+      <video id="videoHero" poster="img/video-clinicas.jpg" width="1280" height="720" autoplay muted loop playsinline preload="auto" aria-label="Video animado: usted deriva y le cobra al tutor, la cirugía se hace en Pet Station, en Chía, y el paciente vuelve a su clínica con el informe quirúrgico.">
         <source media="(max-width:600px)" src="img/video-clinicas-movil.mp4" type="video/mp4">
         <source src="img/video-clinicas.mp4" type="video/mp4">
       </video>
       <script>if (matchMedia('(max-width:600px)').matches) document.getElementById('videoHero').poster = 'img/video-clinicas-movil.jpg';</script>
+      <button class="pausa sonido quieto" id="sonido" type="button" aria-label="Activar el sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M11 5 6 9H3v6h3l5 4z"/><path class="p-pausa" d="M15 9a4 4 0 0 1 0 6M17.8 6.5a8 8 0 0 1 0 11"/><path class="p-play" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
       <button class="pausa" id="pausa" type="button" aria-label="Pausar el video"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="p-pausa" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/><path class="p-play" d="M8 5v14l11-7z"/></svg></button>
     </div>
   </div>
@@ -556,6 +559,12 @@ h2{font-size:clamp(32px,4.6vw,56px)}
     var v = document.getElementById('videoHero'), b = document.getElementById('pausa');
     function pintar(){ b.classList.toggle('quieto', v.paused); b.setAttribute('aria-label', v.paused ? 'Reproducir el video' : 'Pausar el video'); }
     v.addEventListener('play', pintar); v.addEventListener('pause', pintar);
+    var o = document.getElementById('sonido');
+    o.addEventListener('click', function(){
+      v.muted = !v.muted;
+      o.classList.toggle('quieto', v.muted); o.setAttribute('aria-label', v.muted ? 'Activar el sonido' : 'Quitar el sonido');
+      if (!v.muted) { v.currentTime = 0; v.play(); }
+    });
     b.addEventListener('click', function(){ if (v.paused) v.play(); else v.pause(); });
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }
     pintar();
