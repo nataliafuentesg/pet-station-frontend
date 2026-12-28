@@ -137,13 +137,13 @@
             <p class="font-bold text-sm text-white truncate">{{ conversacionActual.nombre || formatTel(conversacionActual.telefono) }}</p>
             <p class="text-xs text-white/50 truncate">{{ formatTel(conversacionActual.telefono) }} ·
               <span :class="conversacionActual.modo === 'HUMAN' ? 'text-blue-200' : 'text-[#de1f27]'">
-                {{ conversacionActual.modo === 'HUMAN' ? `Asesor: ${conversacionActual.asesor}` : 'Bot activo' }}
+                {{ conversacionActual.soloPlantillas ? 'Solo plantillas, aún no ha escrito' : conversacionActual.modo === 'HUMAN' ? `Asesor: ${conversacionActual.asesor}` : 'Bot activo' }}
               </span>
               <span v-if="!conversacionActual.ventanaAbierta" class="text-orange-400 ml-1">· 🔒</span>
             </p>
           </div>
           <!-- Acciones -->
-          <div class="flex gap-2 shrink-0">
+          <div v-if="!conversacionActual.soloPlantillas" class="flex gap-2 shrink-0">
             <button v-if="conversacionActual.modo === 'BOT'" @click="tomarControl"
               class="wa-btn-action bg-[#152c77] hover:bg-[#0c1a3a]">
               👤 Tomar
@@ -230,7 +230,8 @@
                   <!-- Quién del equipo lo envió (o aprobó, si lo escribió el agente) -->
                   <span v-if="m.enviadoPor" class="mr-1 opacity-80">{{ m.contenido?.startsWith('🤖') ? `aprobó ${m.enviadoPor}` : m.enviadoPor }} ·</span>
                   <span>{{ formatHora(m.timestamp) }}</span>
-                  <span v-if="m.direccion === 'OUTBOUND'" class="ml-1 text-[#53bdeb]">
+                  <span v-if="m.estado === 'failed'" class="ml-1 font-bold text-orange-300">⚠️ No se entregó</span>
+                  <span v-else-if="m.direccion === 'OUTBOUND'" class="ml-1 text-[#53bdeb]">
                     {{ m.estado === 'read' ? '✓✓' : m.estado === 'delivered' ? '✓✓' : '✓' }}
                   </span>
                 </div>
@@ -356,6 +357,8 @@ const conversacionesFiltradas = computed(() => {
   const q = busqueda.value.toLowerCase();
   return conversaciones.value.filter(c =>
     !q || (c.nombre || '').toLowerCase().includes(q) || c.telefono.includes(q)
+    // Sin nombre guardado: el del cliente o la mascota viene en el texto de la plantilla
+    || (c.soloPlantillas && (c.ultimoMensaje || '').toLowerCase().includes(q))
   );
 });
 
@@ -385,7 +388,9 @@ async function abrirConversacion(conv) {
   atBottom.value = true;
   borrador.value = null;
   cargarBorrador(conv.telefono);
-  cargarResumen(conv.telefono);
+  // Sin mensajes del cliente no hay conversación que resumir
+  if (conv.soloPlantillas) resumen.value = { ...resumen.value, cargando: false, error: '', texto: '' };
+  else cargarResumen(conv.telefono);
   try {
     const { data } = await api.get(`/admin/wa/conversaciones/${conv.telefono}/mensajes`);
     mensajes.value = data;
@@ -696,6 +701,7 @@ function resumeMensaje(conv) {
   if (tipo === 'image') return '📷 Imagen';
   if (tipo === 'video') return '🎥 Video';
   if (tipo === 'document') return '📄 Documento';
+  if (tipo === 'template') return '📋 ' + (conv.ultimoMensaje || 'Plantilla');
   return conv.ultimoMensaje || '';
 }
 
